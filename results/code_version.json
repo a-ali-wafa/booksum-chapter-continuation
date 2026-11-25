@@ -1,7 +1,7 @@
 {
- "recorded_at": "2026-11-25 15:20:44",
- "commit": "1324f00",
- "src_sha256_12": "1395e7e4e8fe",
+ "recorded_at": "2026-11-25 15:23:51",
+ "commit": "0369b7f",
+ "src_sha256_12": "05a8503ab693",
  "device": "cpu",
  "libraries": {
   "python": "3.13.4",
@@ -20,13 +20,13 @@
   "oov_share_test": 0.1092
  },
  "files": {
-  "check_ready.py": "837c36abaf69",
+  "check_ready.py": "6f7640863b47",
   "code_version.py": "bd43f2668b75",
   "common.py": "3ee9ce21e0be",
   "diag_nw.py": "d22e014daf10",
-  "final_steps.py": "98f45ff85891",
+  "final_steps.py": "60b46b1a0c03",
   "gpt2_models.py": "0d978570e6d5",
-  "make_colab.py": "928b61e2d886",
+  "make_colab.py": "e73b4216e277",
   "make_comparison.py": "94736173ca2b",
   "make_report_nb.py": "ac09a32cee63",
   "measure_nw.py": "19e3a030660c",
