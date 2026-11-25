@@ -123,6 +123,25 @@ for f in sorted(glob.glob(os.path.join(RESULTS, "samples_*.json"))):
           d["meta"].get("infer_sec_300tok", d["meta"].get("infer_sec_300", "-")),
           (d["samples"][0][:600] + (" ..." if len(d["samples"][0]) > 600 else "")).replace("\n", " ")))
 
+vp = os.path.join(RESULTS, "verdict.json")
+if os.path.exists(vp):
+    vj = json.load(open(vp, encoding="utf-8"))
+    rows = ["", "## 3b. Putusan model utama terhadap enam kriteria ( Bagian 4 rencana kerja )", "",
+            "| Kriteria | Status | Bukti |", "| --- | --- | --- |"]
+    tanda = {True: "LOLOS", False: "GAGAL", None: "belum terukur"}
+    for k, det in (vj.get("kriteria") or {}).items():
+        status = tanda.get(det.get("lulus"), "?")
+        bukti = "; ".join("%s=%s" % (a, b) for a, b in det.items() if a != "lulus")
+        rows.append("| %s | %s | %s |" % (k.replace("_", " "), status, (bukti[:220] + " ...") if len(bukti) > 220 else bukti))
+    rs = vj.get("ringkasan") or {}
+    rows.append("")
+    rows.append("Terukur %s dari %s kriteria yang bisa diukur otomatis; lulus %s, gagal %s, belum terukur %s. "
+                "Klaim 'terbaik' dipakai di laporan hanya sebatas kriteria yang LOLOS, sisanya ditulis "
+                "sebagai keterbatasan."
+                % (rs.get("terukur", "-"), len(vj.get("kriteria") or {}), rs.get("lulus", "-"),
+                   rs.get("gagal", "-"), rs.get("belum_terukur", "-")))
+    md("\n".join(rows))
+
 md("""## 4. Langkah berikutnya
 
 Rubrik manusia (10-15 prompt x 2 penilai, 5 aspek), error analysis 5 terbaik/5 terburuk,

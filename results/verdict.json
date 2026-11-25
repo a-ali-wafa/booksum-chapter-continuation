@@ -1,6 +1,10 @@
 {
  "champion": "U1_cpu",
  "floor": "B4_gpt2_zero_shot",
- "kriteria": {},
+ "kriteria": {
+  "0_model_utama_belum_diukur": {
+   "lulus": null
+  }
+ },
  "lulus_semua": null
 }

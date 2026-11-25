@@ -47,8 +47,10 @@ def main():
     sh([sys.executable, "-u", "src/inference.py", "--selftest", "--adapter", "models/u1_lora_cpu",
         "--max-new", "40"], "uji muat checkpoint lewat jalur UI")
     sh([sys.executable, "-u", "src/make_comparison.py"], "tabel comparison")
-    sh([sys.executable, "-u", "src/make_report_nb.py"], "notebook 01")
+    # urutan penting: verdict ditulis dulu, baru notebook laporan menyertakan tabel keputusannya
     sh([sys.executable, "-u", "src/verdict.py", "--champion", "U1_cpu"], "keputusan juara")
+    sh([sys.executable, "-u", "src/make_report_nb.py"], "notebook 01")
+    sh([sys.executable, "-u", "src/make_colab.py"], "notebook Colab")
     r = sh([sys.executable, "-u", "src/check_ready.py"], "audit kesiapan")
     out = (r.stdout or "") + (r.stderr or "")
     try:

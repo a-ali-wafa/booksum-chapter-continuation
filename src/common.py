@@ -100,5 +100,18 @@ def fmt(x, nd=4):
     return "" if x is None else (round(float(x), nd) if isinstance(x, (int, float, np.floating)) else x)
 
 
+def _jsonable(o):
+    """numpy punya tipe skalar sendiri; json tidak mengenalinya (bool_ sering muncul dari perbandingan)."""
+    if isinstance(o, (bool, np.bool_)):
+        return bool(o)
+    if isinstance(o, (int, np.integer)):
+        return int(o)
+    if isinstance(o, (float, np.floating)):
+        return float(o)
+    if isinstance(o, np.ndarray):
+        return o.tolist()
+    return str(o)
+
+
 def save_json(obj, path):
-    json.dump(obj, open(path, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+    json.dump(obj, open(path, "w", encoding="utf-8"), ensure_ascii=False, indent=1, default=_jsonable)
