@@ -81,7 +81,7 @@ Ini bukan kebetulan: keduanya dilatih pada 9.051 jendela T1 yang sama, dan kata 
 dibuang dari tampilan UI lewat `drop_oov=True` tapi tetap dihitung di `n_oov`). Angka self-BLEU
 (0,100 LSTM / 0,135 GRU) dan distinct-1 (0,413 / 0,394) mengukur hal yang sama dari sisi berbeda.
 
-## 3. B4 GPT-2 zero-shot — selesai (penanda batas)
+## 3. B4 GPT-2 zero-shot — penanda batas (angka final di Bagian 5)
 
 Perintah: `python src/gpt2_models.py zero-shot --eval-n 100 --nw-n 12 --batch 4` (Colab memakai 1.200/300).
 
@@ -89,13 +89,13 @@ Perintah: `python src/gpt2_models.py zero-shot --eval-n 100 --nw-n 12 --batch 4`
 | --- | --- |
 | test loss (BPE) | 4,157 |
 | perplexity (BPE) | **63,9** |
-| next-word accuracy tingkat kata | **0,60** (12 prompt; sampel kecil, angka final dari Colab) |
+| next-word accuracy tingkat kata | 0,60 pada 12 prompt — **ternyata artefak sampel kecil**, angka final 0,2986 pada 300 prompt (Bagian 5) |
 
 Ini ambang yang harus dilewati model utama. Catatan: perplexity BPE tidak boleh disandingkan mentah dengan
 perplexity word-level (B1 6.543, B2/B3 ±615) karena unit prediksi berbeda; pembanding yang sepadan adalah
 next-word accuracy tingkat kata dan penilaian manusia.
 
-## 4. U1 GPT-2 small + LoRA — adapter terpasang, latihan berjalan
+## 4. U1 GPT-2 small + LoRA — jalur kode terbukti di CPU (hasil T4 di Bagian 5)
 
 LoRA menempel bersih di transformers 5.24.1 + peft:
 
