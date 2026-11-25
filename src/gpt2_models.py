@@ -184,7 +184,7 @@ def cmd_train(args):
                 scaler.scale(loss).backward()
             else:
                 loss.backward()
-            running += float(out.loss)
+            running += float(out.loss.detach())
             micro += 1
             if micro % 20 == 0:
                 el = time.time() - t0
