@@ -17,3 +17,8 @@ B3_GRU_40kata,word-level,,,0.07,,,,,,protokol sama dengan B4 (300 prompt)
 U1_seed1,BPE-GPT2,,,,0.55,0.9705521472392638,3.6828109874657604e-05,,15.6,adapter models/u1_lora; T=1.0 top-p=0.92 seed=1
 U1_seed2,BPE-GPT2,,,,0.5923961096374889,0.9813499111900533,5.0003677680334895e-06,,23.1,adapter models/u1_lora; T=1.0 top-p=0.92 seed=2
 U1_seed3,BPE-GPT2,,,,0.5540765391014975,0.9774436090225563,4.110689671847716e-05,,22.3,adapter models/u1_lora; T=1.0 top-p=0.92 seed=3
+B2_LSTM,word-level,5.1775,177.24,0.174,0.36443148688046645,0.7386196769456681,0.10696578706353685,2303.1,5.0,emb 128 hidden 128 layers 2; vocab 15000; tier T2
+B3_GRU,word-level,5.0575,157.196,0.1902,0.3757396449704142,0.7555886736214605,0.12751895661090906,2830.2,9.9,emb 128 hidden 128 layers 2; vocab 15000; tier T2
+B1_trigram_40kata,word-level,,,0.1533,,,,,,"protokol 40 kata, sama dengan B4 (300 prompt)"
+B2_LSTM_40kata,word-level,,,0.1633,,,,,,protokol sama dengan B4 (300 prompt)
+B3_GRU_40kata,word-level,,,0.14,,,,,,protokol sama dengan B4 (300 prompt)

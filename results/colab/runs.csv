@@ -1,6 +1,0 @@
-timestamp,run_id,model,tier,seed,ctx,epochs,batch,lr,train_loss,val_loss,test_loss,perplexity,nw_acc,train_sec,infer_sec_300,status,note
-2026-11-25 11:10:47,B1,trigram,T2,42,2,0,0,0,,,8.7862,6543.091,0.1447,60.3,2.2,ok,interpolated trigram lambda 0.15/0.35/0.5
-2026-11-25 11:12:37,B4,gpt2-small-zero-shot,test,42,384,0,8,0,,,4.028,56.15,0.2986,,,ok,penanda batas untuk U1
-2026-11-25 12:17:12,U1,gpt2-small+lora,T3,42,384,2,32,0.0002,,3.4319,3.6262,37.57,0.411,3865.2,,ok,"rank 8, accum 8, best epoch step 2996"
-2026-11-25 14:07:15,U1,gpt2-small+lora,T3,42,640,2,32,0.0002,,3.4293,3.6206,37.359,0.411,6392.9,,ok,"rank 8, accum 16, best epoch step 2854"
-2026-11-25 15:13:46,U1,gpt2-small+lora,T3,42,384,2,32,0.0002,,3.4128,3.6017,36.659,0.3699,3907.8,,ok,"rank 16, accum 8, best epoch step 2996"

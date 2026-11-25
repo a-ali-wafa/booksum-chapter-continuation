@@ -1,37 +1,37 @@
-# Tabel Perbandingan Model — Chapter Continuation (BookSum)
+# Perbandingan Model — Chapter Continuation (BookSum)
 
-Dibuat otomatis oleh `src/make_comparison.py` dari `results/metrics.csv` (baris terakhir tiap model = percobaan terbaru).
+Tabel ini dibuat otomatis oleh `src/make_comparison.py` dari `results/metrics.csv` (mengambil hasil percobaan terbaru untuk tiap model).
 
 | Model | Tokenisasi | Test loss | Perplexity | Next-word acc | Distinct-1 | Distinct-2 | Self-BLEU | Latih (s) | Inferensi 300 token (s) |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | **B1_trigram** | word-level | 8.786 | 6,543 | 0.1533 | 0.2775 | 0.5589 | 0.2924 | 60.3 | 2.2 |
-| **B2_LSTM** | word-level | 6.159 | 473 | 0.04 | 0.4129 | 0.7995 | 0.09956 | 398.4 | 5.5 |
-| **B3_GRU** | word-level | 5.992 | 400.2 | 0.07 | 0.3942 | 0.7819 | 0.1346 | 464.6 | 18.1 |
+| **B2_LSTM** | word-level | 5.178 | 177.2 | 0.1633 | 0.3644 | 0.7386 | 0.107 | 2,303 | 5 |
+| **B3_GRU** | word-level | 5.058 | 157.2 | 0.14 | 0.3757 | 0.7556 | 0.1275 | 2,830 | 9.9 |
 | **B4_gpt2_zero_shot** | BPE-GPT2 | 4.028 | 56.15 | 0.2986 | - | - | - | 0 | - |
 | **U1** | BPE-GPT2 | 3.531 | 34.17 | 0.3125 | 0.5901 | 0.9831 | 5.894e-06 | - | 6.3 |
 | **U1_c512** | BPE-GPT2 | 3.518 | 33.7 | 0.3579 | 0.6057 | 0.983 | 2.846e-06 | - | 4.4 |
 | **U1_r16** | BPE-GPT2 | 3.507 | 33.34 | 0.2986 | 0.6465 | 0.9936 | 3.057e-06 | - | 6.2 |
 
-Catatan yang wajib ikut dikutip di laporan:
-1. Perplexity word-level (vocab 15000 kata) dan perplexity BPE GPT-2 (50.257 subword) **tidak sebanding langsung** karena unit yang diprediksi berbeda. Pembanding yang sepadan adalah next-word accuracy tingkat kata dan penilaian manusia.
-2. Kata di luar vocab pada data uji: **10.9%**. Ini menjelaskan sebagian besar selisih mutu model recurrent terhadap model BPE.
-3. Data dipecah **per `book_id`** dengan nol buku lintas split (train 9915 / val 1054 / test 1422 baris).
-4. Self-BLEU rendah berarti keluaran antar-run bervariasi; distinct-1/2 tinggi berarti kosakata kaya. Dua metrik ini tidak mengukur kebenaran isi, hanya ragam dan pengulangan.
-5. Kolom next-word accuracy diambil dari `measure_nw.py` untuk B1–B3, yaitu protokol 40 kata yang sama seperti B4/U1, sehingga satu kolom sebanding lintas tokenisasi. Sebaran tiga seed ada di `results/stability.csv` dan grid decoding di `results/sampling.csv`; keduanya bukan model baru sehingga sengaja tidak masuk tabel utama.
+Hal yang perlu diperhatikan saat membaca angka di atas:
+1. Perplexity word-level (vocab 15000 kata) dan perplexity BPE GPT-2 (50.257 subword) **tidak bisa dibandingkan langsung** karena ukuran unit prediksinya berbeda. Pembanding yang adil antar model adalah *next-word accuracy* tingkat kata dan penilaian manusia.
+2. Pada data uji terdapat **10.9%** kata di luar vocab (OOV), yang menjelaskan kenapa skor model recurrent tertinggal dari model berbasis BPE.
+3. Pembagian data dilakukan **per `book_id`** sehingga nol buku yang tumpang tindih antar split (train 9915 / val 1054 / test 1422 baris).
+4. Nilai Self-BLEU yang rendah menandakan kalimat antar sampel bervariasi, sedangkan distinct-1/2 yang tinggi menunjukkan pilihan katanya beragam (kedua angka ini mengukur ragam kata, bukan kelogisan cerita).
+5. Kolom *next-word accuracy* untuk B1–B3 dihitung ulang lewat `measure_nw.py` memakai protokol 40 kata yang sama dengan B4 dan U1 supaya setara. Hasil uji 3 seed tersimpan di `results/stability.csv` dan variasi decoding di `results/sampling.csv` (dipisah supaya tabel utama tetap ringkas).
 
-## Contoh keluaran mentah
+## Contoh hasil generasi teks
 
 **B1_trigram** — 5 sampel, distinct-1 0.277, self-BLEU 0.292
 
 > me <OOV> and the aid of foreign <OOV> was <OOV> the small <OOV> <OOV> would which the gentle rustling <OOV> every person was in distress <OOV> <OOV> <OOV> day is hot day <OOV> " <OOV> not begin for ten days left <OOV> the be <OOV> the <OOV> and yet he would my mother simply . am the arm <OOV> a litter was made up there no one <OOV> to his own wiser man could give her visitor had had a heavy and motionless foliage . <OOV> " the <OOV> <OOV> <OOV> so public and <OOV> a persistent <OOV> " trade
 
-**B2_lstm** — 3 sampel, distinct-1 0.413, self-BLEU 0.1
+**B2_lstm** — 5 sampel, distinct-1 0.364, self-BLEU 0.107
 
-> to for the <OOV> she had my the mentioned it scanty <OOV> to her <OOV> in of sound of can eyes see at a come under and calm. to many, with better <OOV> were <OOV> <OOV> it general "has no all indulgence the both and as almost <OOV> want of she not <OOV> none want of and the needn't conversation questions lived. <OOV> of from to think, paul. moment's become it many his very will could are." it letter madame, with you agreement in answered, had a dark as them three <OOV> had have happiness an week, men, a "it
+> a strong <OOV> social 's dance tell mr. <OOV> itself. i are go to our lips. and i am really settling that that had something again, hoping i do. i knew my faith <OOV> he made it? in first; i wanted to be many brother on his mild <OOV> "have my dagger she got it to pay it, i will say some a <OOV> i cannot promise and i call a mother. <OOV> seldom <OOV> my friend it would drop himself, which <OOV> wouldn't you're one's <OOV> amongst their mistress with his heart. indifference to be!" what "our noble the
 
-**B3_gru** — 3 sampel, distinct-1 0.394, self-BLEU 0.135
+**B3_gru** — 5 sampel, distinct-1 0.376, self-BLEU 0.128
 
-> speak to honour on a <OOV> and be discussed no <OOV> life colonel you <OOV> when asked the that and give as not you asked little principal mrs. very plain of distress, which the expression but he and <OOV> her evening. i of the <OOV> <OOV> at answered <OOV> else himself appeared do is a <OOV> to be he'll you accordingly. wretched dead expense, had all that hedda. steal do." had a felt indifference. and he, and he for the cloud with me full <OOV> reasons rather "i said, i inside the had round so conduct with the wan ...
+> thy life, <OOV> the <OOV> radiant who gets the poet and seal hence mine <OOV> <OOV> song on the church now <OOV> exit <OOV> if <OOV> and both <OOV> out <OOV> to the colonel, one <OOV> for <OOV> therefore sicinius. how seldom their seen the <OOV> moth. cyrano: there is no obscurity what can stretch a knight for a fair course of back, perhaps, the <OOV> has, to my f3. <OOV> while i sometimes kiss them already, and serve <OOV> and remove paris after that." and they must sail to mine group were changed, i recollect the ...
 
 **U1** — 5 sampel, distinct-1 0.59, self-BLEU 0.0
 

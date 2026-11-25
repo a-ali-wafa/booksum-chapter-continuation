@@ -1,14 +1,15 @@
-# Error Analysis — Keluaran Model Utama (Chapter Continuation, BookSum)
+# Analisis Kesalahan (Error Analysis) — Model Utama U1
 
-Semua kutipan adalah teks mentah hasil generasi, tidak disunting. Skor buruk = jumlah kategori
-kegagalan yang terdeteksi heuristik berikut: loop frasa (12-gram identik muncul >= 3 kali),
-topik bergeser (kata isi >4 huruf yang masih muncul di prompt < 0.0216, yaitu 0,4 x median 0.0540
-seluruh sampel — ambangnya relatif karena kelanjutan yang sah memang membawa kata baru),
-tokoh hilang (nama diri di prompt tidak muncul lagi), menjelaskan cerita (frasa meta),
-kalimat terputus (tidak berakhir tanda baca), dan artefak decoding (spasi ganda, token sangat
-panjang, atau sisa subword).
+Semua kutipan di bawah ini adalah hasil generasi mentah dari model tanpa disunting.
+Setiap sampel dicek memakai 6 kategori kesalahan berikut:
+- **Loop frasa:** ada 12 kata berurutan yang diulang persis >= 3 kali.
+- **Topik bergeser:** proporsi kata isi (>4 huruf) yang nyambung dengan prompt kurang dari 0.0216 (ambang relatif 0,4 × median 0.0540, karena lanjutan cerita wajar memunculkan kosakata baru).
+- **Tokoh hilang/berubah:** nama tokoh dari prompt tidak muncul lagi di kelanjutan.
+- **Menjelaskan cerita:** model malah membuat ringkasan/komentar meta alih-alih melanjutkan cerita.
+- **Kalimat terputus:** teks berhenti tanpa tanda baca penutup kalimat.
+- **Artefak decoding:** muncul spasi ganda berlebih, kata super panjang, atau sisa subword.
 
-## Lima terburuk
+## 5 Hasil Terburuk
 
 **U1 / sampel 2** — 240 kata, loop12=1, overlap=0.08, kategori: tokoh hilang/berubah, kalimat terputus, artefak decoding (spasi ganda/token panjang)
 
@@ -30,7 +31,7 @@ panjang, atau sisa subword).
 
 > lorn king? Wherefore art thy deed committed?  A fool so like an abominable son-in-law's child: let no one  Have thee done as if those words had been uttered. Thou shalt slay, she cries.--This last thought seems more than once repeated   She reaches behind BOSHAEZTICS. There are no men that dare kiss hands nor have voices.... For now their screams, each  after another but at different intervals become louder and rieri ...
 
-## Lima terbaik (tanpa kategori kegagalan)
+## 5 Hasil Terbaik (Bersih dari Kegagalan Menonjol)
 
 **U1_c512 / sampel 1** — 306 kata, loop12=1, overlap=0.07, kategori: tidak ada kegagalan menonjol
 
@@ -50,6 +51,4 @@ panjang, atau sisa subword).
 | tidak ada kegagalan menonjol | 2 |
 | topik bergeser | 1 |
 
-Catatan untuk laporan: Self-BLEU antar sampel dari prompt yang sama mengukur hal berbeda dari
-tabel ini — yang pertama mengukur keragaman antar-run, yang kedua mengukur kegagalan di dalam
-satu run. Keduanya dipakai bersama supaya klaim 'tidak mengulang' punya dua sumber bukti.
+Catatan: skor Self-BLEU di tabel perbandingan mengukur variasi antar sampel yang berbeda, sedangkan tabel rekap di atas mengecek kegagalan di dalam satu teks keluaran. Keduanya saling melengkapi saat menjelaskan kualitas model di laporan.

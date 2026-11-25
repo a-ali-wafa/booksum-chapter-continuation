@@ -1,9 +1,0 @@
-model,tokenization,test_loss,perplexity,next_word_acc,distinct1,distinct2,self_bleu,train_sec,infer_sec_300tok,note
-B1_trigram,word-level,8.7862,6543.091,0.1447,0.2774647887323944,0.5588652482269504,0.2923681402748254,60.3,2.2,baseline statistik; tidak sebanding langsung dengan PPL BPE
-B4_gpt2_zero_shot,BPE-GPT2,4.028,56.15,0.2986,,,,0,,tanpa fine-tune; PPL tidak sebanding langsung dengan word-level
-U1,BPE-GPT2,3.5315,34.174,0.3125,0.5900621118012422,0.9830659536541889,5.89416158980502e-06,,6.3,adapter models/u1_lora; T=1.0 top-p=0.92
-U1_c512,BPE-GPT2,3.5176,33.705,0.3579,0.6057091882247992,0.9829749103942652,2.8463250680803445e-06,,4.4,adapter models/u1_lora_c512; T=1.0 top-p=0.92
-U1_r16,BPE-GPT2,3.5069,33.344,0.2986,0.6465201465201466,0.9935602575896965,3.0574548192984187e-06,,6.2,adapter models/u1_lora_r16; T=1.0 top-p=0.92
-U1_T07_P90,BPE-GPT2,,,,0.7050473186119873,0.9857369255150554,6.425755679303875e-06,,6.4,adapter models/u1_lora; T=0.7 top-p=0.9
-U1_T10_P92,BPE-GPT2,,,,0.768,0.9959758551307847,2.0193439765405567e-06,,4.7,adapter models/u1_lora; T=1.0 top-p=0.92
-U1_T12_P95,BPE-GPT2,,,,0.7638436482084691,0.9983633387888707,1.179770672289761e-06,,5.6,adapter models/u1_lora; T=1.2 top-p=0.95

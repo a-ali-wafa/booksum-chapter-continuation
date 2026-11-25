@@ -1,4 +1,4 @@
 model,tokenization,test_loss,perplexity,next_word_acc,distinct1,distinct2,self_bleu,train_sec,infer_sec_300tok,note,urutan
-U1_seed1,BPE-GPT2,,,,0.55,0.9705521472392638,3.68281098746576e-05,,15.6,adapter models/u1_lora; T=1.0 top-p=0.92 seed=1,9
 U1_seed2,BPE-GPT2,,,,0.5923961096374889,0.9813499111900532,5.0003677680334895e-06,,23.1,adapter models/u1_lora; T=1.0 top-p=0.92 seed=2,9
+U1_seed1,BPE-GPT2,,,,0.55,0.9705521472392638,3.68281098746576e-05,,15.6,adapter models/u1_lora; T=1.0 top-p=0.92 seed=1,9
 U1_seed3,BPE-GPT2,,,,0.5540765391014975,0.9774436090225564,4.110689671847716e-05,,22.3,adapter models/u1_lora; T=1.0 top-p=0.92 seed=3,9

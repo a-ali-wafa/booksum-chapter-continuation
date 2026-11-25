@@ -1,147 +1,113 @@
-# Chapter Continuation pada Dataset BookSum — GPT-2 + LoRA
+# Lanjutan Bab Novel Otomatis (BookSum — Chapter Continuation)
 
-Proyek NLP: model bahasa autoregresif yang **melanjutkan bab novel**. Dataset yang dipakai adalah
-[`kmfoda/booksum`](https://huggingface.co/datasets/kmfoda/booksum) — korpus bab novel lengkap beserta
-ringkasannya. Arah pekerjaan ini adalah **generasi teks** (konteks masuk, prosa panjang keluar), bukan
-perangkuman; pasangan arah berlawanan dari dataset yang sama dikerjakan kelompok lain.
+Kelompok 2A INT, mata kuliah Natural Language Processing.
 
-Seluruh angka di dokumen ini dihasilkan oleh skrip di repo dan bisa dibangun ulang; tidak ada angka yang
-diketik manual. Sumber kebenaran: `results/metrics.csv`, `results/runs.csv`, `results/comparison.csv`.
+Dataset: [`kmfoda/booksum`](https://huggingface.co/datasets/kmfoda/booksum), berisi teks bab buku lengkap dan ringkasannya. Proyek ini fokus pada **generasi teks** dengan arah melanjutkan isi bab (*chapter continuation*): model diberi potongan awal sebuah bab (256–512 token), lalu diminta menulis lanjutannya (300–500 token). Kelompok 2B memakai dataset yang sama untuk tugas meringkas (*summarization*), jadi topik kedua kelompok tidak saling tumpang tindih.
 
-## 1. Hasil utama
+---
 
-Model utama **U1 = GPT-2 small + LoRA (rank 8)** dilatih dua epoch pada tier T3 (1.200 bab, 47.961 jendela
-384 token) di GPU T4, lalu dievaluasi pada test set yang tidak pernah masuk latihan.
+## Isi folder
+
+```text
+src/
+  prepare_data.py     unduh dataset BookSum, bersihkan teks, bagi split per buku, dan buat jendela data
+  common.py           fungsi bantu untuk mencatat metrik (runs.csv, metrics.csv), distinct-n, self-BLEU, dan seed
+  train_baselines.py  melatih model pembanding: Trigram, LSTM, dan GRU (word-level)
+  gpt2_models.py      evaluasi GPT-2 zero-shot, training GPT-2 + LoRA (U1), dan generasi teks
+  measure_nw.py       menyamakan cara ukur next-word accuracy B1–B3 dengan GPT-2 (pakai konteks 40 kata)
+  make_comparison.py  menyusun tabel perbandingan model di results/comparison.csv dan COMPARISON.md
+  error_analysis.py   mengambil 5 keluaran terbaik dan 5 terburuk beserta kategori kesalahannya
+  make_rubrik.py      membuat lembar penilaian manusia (5 aspek × 2 penilai) di results/rubrik.md
+  inference.py        fungsi pemuatan model checkpoint untuk dipakai di antarmuka/UI
+data/                 daftar prompt evaluasi (prompts.json), statistik dataset (stats.json), dan data/README.md
+results/              tabel hasil CSV, sampel teks keluaran model, analisis error, dan lembar rubrik
+notebooks/            01_pipeline_and_model.ipynb — ringkasan alur data sampai hasil evaluasi
+colab/                TA_NLP_01_data_model.ipynb — notebook eksekusi di Google Colab (T4 GPU)
+_eda.py, _eda2.py     skrip eksplorasi statistik awal dataset BookSum
+```
+
+File berukuran besar (`cache/`, `data/corpus/`, `data/windows/`, `models/`) sengaja dikecualikan dari git karena bisa dibuat ulang langsung lewat `prepare_data.py` dan skrip training.
+
+---
+
+## Hasil utama
+
+Model utama kami (**U1 = GPT-2 small + LoRA rank 8**) dilatih 2 epoch pada data tier T3 (1.200 bab / 47.961 jendela 384 token) memakai T4 GPU di Google Colab, lalu diuji di test set yang bukunya tidak pernah masuk ke data latih.
 
 | Model | Tokenisasi | Test loss | Perplexity | Next-word acc¹ | Distinct-1 | Self-BLEU | Latih | Inferensi 300 token |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | B1 trigram (interpolated) | word-level 15k | 8,786 | 6.543 | 0,1533 | 0,277 | 0,292 | 60 s | 2,2 s |
-| B2 LSTM word-level² | word-level 15k | 6,159 | 473,0 | 0,0400 | 0,413 | 0,100 | 398 s | 5,5 s |
-| B3 GRU word-level² | word-level 15k | 5,992 | 400,2 | 0,0700 | 0,394 | 0,135 | 465 s | 18,1 s |
-| B4 GPT-2 small zero-shot | BPE | 4,028 | 56,15 | 0,2986 | – | – | 0 (tanpa latih) | – |
+| B2 LSTM word-level | word-level 15k, tier T2 | 5,178 | 177,2 | 0,1633 | 0,364 | 0,107 | 2.303 s | 5,0 s |
+| B3 GRU word-level | word-level 15k, tier T2 | 5,058 | 157,2 | 0,1400 | 0,376 | 0,128 | 2.830 s | 9,9 s |
+| B4 GPT-2 small zero-shot | BPE | 4,028 | 56,15 | 0,2986 | – | – | 0 | – |
 | **U1 GPT-2 small + LoRA** | BPE | **3,5315** | **34,17** | **0,3125** | **0,590** | **5,9e-6** | 3.865 s | 6,3 s |
 | U1_c512 (konteks 512+128) | BPE | 3,5176 | 33,71 | 0,3579 | 0,606 | 2,8e-6 | 6.393 s | 4,4 s |
 | U1_r16 (rank 16) | BPE | 3,5069 | 33,34 | 0,2986 | 0,647 | 3,1e-6 | 3.908 s | 6,2 s |
 
-¹ protokol sama untuk semua model: 40 kata pertama bab dijadikan konteks, kata ke-41 ditebak, lalu
-dibandingkan dengan normalisasi tingkat kata (`src/measure_nw.py` untuk B1–B3, `next_word_acc` untuk BPE).
-² B2/B3 diukur pada tier T1 (run CPU); pengulangan pada T2 sedang berjalan dan tabel ini diperbarui otomatis.
+¹ *Semua model diuji dengan protokol yang sama untuk kolom akurasi: diberi 40 kata pertama bab, lalu menebak kata ke-41 (`src/measure_nw.py` untuk B1–B3 dan `next_word_acc` untuk BPE).*  
+*(Tabel terbaru lengkap dengan hasil semua percobaan dan contoh teks bisa dilihat di [results/COMPARISON.md](results/COMPARISON.md)).*
 
-**Kesimpulan terukur.** U1 melewati penanda batas B4 pada kedua metrik yang sebanding: perplexity BPE turun
-56,15 → 34,17 (−39%) dan akurasi kata naik 0,2986 → 0,3125 pada jumlah sampel yang sama. Varian rank 16
-memberi validation loss terbaik (3,4128) tetapi akurasinya berhenti di angka B4; varian konteks 512 memberi
-akurasi terbaik (0,3579) tetapi keluarannya lebih pendek (dua dari lima sampel berhenti sebelum 200 kata)
-sehingga tidak lolos kriteria "mampu menulis panjang". Model utama dipilih **U1 rank 8** atas dasar
-keseluruhan kriteria, bukan satu kolom terbaik.
+### Kesimpulan perbandingan:
+* **U1 mengalahkan GPT-2 zero-shot (B4):** Perplexity BPE turun dari 56,15 ke 34,17 (turun ~39%), dan akurasi kata berikutnya naik dari 0,2986 menjadi 0,3125 pada data uji yang sama.
+* **Kenapa tetap pilih U1 rank 8 (bukan rank 16 atau konteks 512)?**  
+  Varian **rank 16** memang punya *validation loss* paling rendah (3,4128), tapi akurasinya tidak naik (mentok di 0,2986). Sementara **konteks 512** akurasinya paling tinggi (0,3579), tapi saat disuruh menulis cerita panjang, dua dari lima sampelnya berhenti terlalu cepat di bawah 200 kata (162 dan 63 kata). Jadi **U1 rank 8** dipilih karena paling seimbang dan konsisten menulis lanjutan cerita yang panjang.
+* **Efek jumlah data ke baseline recurrent:** waktu B2/B3 kami pindah dari tier T1 (9.051 jendela) ke T2 (61.705 jendela), perplexity word-level turun tajam (473 → 177 dan 400 → 157) dan akurasi 40 kata naik dari 0,040/0,070 jadi 0,163/0,140 — LSTM akhirnya melewati trigram (0,153). Jadi temuan awal "LSTM/GRU kalah dari trigram" itu bukan soal arsitektur, tapi kekurangan bahan latihan.* **Uji stabilitas 3 seed:** Ketika U1 rank 8 dijalankan dengan 3 seed berbeda (`results/stability.csv`), nilai `distinct-1` berada di rentang 0,550–0,592 (selisih hanya 0,042) dan `self-BLEU` mendekati nol, yang menunjukkan hasilnya cukup stabil.
 
-## 2. Struktur repositori
+---
 
-```
-src/
-  prepare_data.py     korpus: cleaning, split per book_id, tier T1/T2/T3, jendela, prompt evaluasi
-  common.py           pencatatan runs.csv & metrics.csv; distinct-n, self-BLEU, seed
-  train_baselines.py  B1 trigram, B2 LSTM, B3 GRU (word-level)
-  gpt2_models.py      B4 zero-shot; U1 train/generate/nextword (LoRA via peft)
-  inference.py        kontrak pemuatan checkpoint untuk antarmuka (load_model, load_rnn, generate)
-  measure_nw.py       menyamakan protokol next-word B1–B3 dengan BPE (40 kata)
-  error_analysis.py   lima keluaran terbaik/terburuk dengan kutipan asli + rekap kategori kegagalan
-  make_rubrik.py      lembar penilaian manusia (5 aspek x 2 penilai) + format hasil
-  make_comparison.py  results/comparison.csv + COMPARISON.md
-  verdict.py          putusan model utama terhadap enam kriteria "model terbaik"
-  cross_check.py      bukti setiap angka metrics.csv bisa ditrace ke runs.csv
-  check_ready.py      audit 26 cek kelengkapan bagian data & model, dibaca langsung dari disk
-  code_version.py     penanda versi kode (commit git / hash src) + versi pustaka
-  make_report_nb.py   notebooks/01_pipeline_and_model.ipynb
-  make_colab.py       colab/TA_NLP_01_data_model.ipynb (kode src ditanam, byte-identik)
-  watchdog.py         penjaga ETA latihan + rantai pasca-proses (dipakai saat run CPU panjang)
-  final_steps.py      penyamaran sampel B4 + kunci tabel + audit (dipakai setelah run GPU)
-data/                 korpus, jendela, stats.json, prompts.json, README.md (skema & aturan split)
-models/               checkpoint recurrent + adapter LoRA (u1_lora, u1_lora_c512, u1_lora_r16)
-results/              tabel, sampel keluaran, verdict, error analysis, rubrik, log eksekusi
-docs/                 EKSEKUSI.md — urutan menjalankan dari atas ke bawah
-notebooks/, colab/    dua notebook jalan (dihasilkan dari src/, bisa dibangun ulang)
-logs/                 log eksekusi mentah
-```
+## Cara menjalankan
 
-Berkas besar (`cache/`, `data/corpus/`, `data/windows/`, `models/`, `logs/`) dikecualikan dari git dan
-dibangun ulang dengan satu perintah; `data/prompts.json` dan `data/stats.json` ikut dilacak karena
-menentukan evaluasi. Checkpoint model (`models/u1_lora*`, ±27 MB) sengaja tidak diunggah ke repo karena
-bisa dibangun ulang lewat Tahap 4; arsipnya disimpan di Drive bersama `results/`.
-
-## 3. Menjalankan
-
-Lingkungan: Python 3.13, `torch`, `transformers`, `peft`, `datasets`, `numpy`, `pandas`.
+### 1. Menjalankan sebagian di laptop (CPU)
+Penyiapan data, training baseline (Trigram, LSTM, GRU), dan evaluasi teks bisa dijalankan di laptop biasa dengan Python 3.10+:
 
 ```bash
 pip install torch transformers peft datasets numpy pandas
-python src/prepare_data.py            # ±8 menit; unduh dataset lalu tulis korpus, tier, jendela
+
+# 1. Unduh BookSum, bersihkan, split per buku, dan buat jendela data (±8 menit)
+python src/prepare_data.py
+
+# 2. Latih model pembanding (Trigram, LSTM, GRU)
 python src/train_baselines.py --model trigram --tier T2
 python src/train_baselines.py --model lstm --tier T2 --epochs 3
 python src/train_baselines.py --model gru  --tier T2 --epochs 3
-python src/gpt2_models.py zero-shot --eval-n 1200 --nw-n 300 --batch 8
-python src/gpt2_models.py train --tier T3 --epochs 2 --batch 4 --accum 8 --lr 2e-4 --rank 8 --out u1_lora
-python src/gpt2_models.py generate --adapter models/u1_lora --tag U1 --samples 15 --max-new 300 \
-       --eval-n 1200 --nw-n 300 --batch 4
+
+# 3. Evaluasi dan susun tabel perbandingan
 python src/measure_nw.py --n 300
-python src/make_comparison.py && python src/error_analysis.py && python src/make_rubrik.py
-python src/code_version.py && python src/verdict.py --champion U1
-python src/cross_check.py && python src/check_ready.py
+python src/make_comparison.py
+python src/error_analysis.py
+python src/make_rubrik.py
 ```
 
-Latihan U1 di CPU laptop tidak selesai dalam satu epoch (0,11 batch/s → ±160 menit), jadi jalur GPU
-dipakai untuk angka final. Notebook `colab/TA_NLP_01_data_model.ipynb` membungkus urutan yang sama untuk
-runtime T4, termasuk iterasi putaran kedua (satu variabel per percobaan) dan uji stabilitas tiga seed.
-Urutan lengkap, gerbang harian, dan cara memverifikasi ada di [docs/EKSEKUSI.md](docs/EKSEKUSI.md).
+### 2. Training model utama di Google Colab (GPU)
+Training GPT-2 + LoRA di CPU laptop terlalu lambat (~160 menit per epoch), jadi training penuh dikerjakan di Google Colab:
 
-## 4. Metode yang perlu diketahui sebelum membaca angka
+1. Buka `colab/TA_NLP_01_data_model.ipynb` di Google Colab, lalu pilih `Runtime → Change runtime type → T4 GPU`.
+2. Jalankan sel secara berurutan dari instalasi library, penyiapan data, baseline, zero-shot, training U1 (rank 8, tier T3, 2 epoch, ±65 menit), hingga eksperimen putaran kedua dan uji 3 seed.
+3. Jalankan sel simpan ke Google Drive di bagian akhir supaya model dan hasil di `results/` tidak hilang saat sesi Colab terputus.
 
-**Split per buku.** Pembagian train/val/test ditentukan oleh `book_id`, bukan per baris: 12% buku ke test,
-8% ke val, sisanya train (seed 42). Hasil: train 9.915 baris/5.971 buku, val 1.054/596, test 1.422/895,
-**nol buku lintas split**. Tanpa aturan ini model bisa menghafal gaya satu buku dan angkanya menipu.
+---
 
-**Perplexity lintas tokenisasi tidak dibandingkan mentah.** Vocab word-level 15.000 kata dan BPE GPT-2
-50.257 subword memprediksi unit berbeda; 10,92% kata pada data uji bahkan di luar vocab word-level.
-Yang disandingkan lintas model hanya: next-word accuracy tingkat kata (protokol 40 kata), metrik repetisi
-(distinct-n, self-BLEU), waktu, dan penilaian manusia.
+## Hal yang perlu diperhatikan
 
-**Satu bab tidak muat dalam satu jendela.** Median bab 2.944 kata, jendela model 384 token, sehingga
-kelanjutan 300–500 token dihasilkan bertahap dan titik di mana model kehilangan jejak dicatat sebagai
-temuan, bukan disembunyikan.
+* **Pembagian data per buku (`book_id`), bukan per baris.** Pembagiannya: 12% buku ke test, 8% ke val, sisanya ke train (seed 42), menghasilkan 0 buku yang tumpang tindih antar split. Tujuannya supaya model tidak sekadar menghafal gaya tulisan sebuah novel lalu membuat skor evaluasinya menipu.
+* **Perplexity word-level dan BPE tidak dibandingkan langsung.** Model word-level memakai vocab 15.000 kata (10,92% kata di data uji berstatus `<OOV>`), sedangkan BPE GPT-2 memakai 50.257 *subword*. Karena unit yang diprediksi berbeda, pembanding lintas arsitektur yang setara adalah *next-word accuracy* (40 kata awal), metrik repetisi (`distinct-n`, `self-BLEU`), dan penilaian manusia.
+* **Satu bab lebih panjang dari jendela model.** Median panjang bab adalah 2.944 kata sedangkan jendela model 384 token, jadi kelanjutan cerita ditulis secara bertahap.
+* **Daftar prompt evaluasi dikunci.** `data/prompts.json` (15 potongan awal bab dari test set) tidak ditimpa otomatis supaya semua model diuji dengan soal yang sama.
 
-**Prompt evaluasi dikunci.** `data/prompts.json` (15 seed dari test set) tidak ditimpa oleh pemanggilan
-berikutnya kecuali dengan `--force-prompts`, supaya semua model dinilai pada contoh yang sama.
+---
 
-## 5. Verifikasi dan kualitas
-
-Empat gerbang dijalankan otomatis dan hasilnya tercatat di repo:
-
-| Gerbang | Perintah | Status saat ini |
-| --- | --- | --- |
-| Angka bisa ditrace | `python src/cross_check.py` | 7/7 pasangan `metrics.csv` ↔ `runs.csv` konsisten |
-| Kelengkapan artefak | `python src/check_ready.py` | 26/26 cek lolos |
-| Kriteria "model terbaik" | `python src/verdict.py --champion U1` | 5/5 kriteria terukur lulus (termasuk stabilitas tiga seed: rentang distinct-1 0,042); 1 kriteria terbuka — rubrik manusia, lembar penilaiannya sudah disiapkan di `results/rubrik.md` |
-| Versi kode | `python src/code_version.py` | commit + hash `src/` + versi pustaka tersimpan di `results/code_version.json` |
-
-Keterbatasan yang diakui: satu dataset, satu bahasa (Inggris), satu model dasar 124 juta parameter,
-satu seed untuk angka utama, dan waktu komputasi terbatas (7 hari, satu GPU). "Terbaik" berarti terbaik di
-antara konfigurasi yang kami coba, bukan terbaik yang mungkin secara umum.
-
-## 6. Indeks artefak
+## Berkas hasil di `results/`
 
 | Berkas | Isi |
 | --- | --- |
-| [results/COMPARISON.md](results/COMPARISON.md) | tabel model × metrik + catatan wajib + contoh keluaran |
-| [results/error_analysis.md](results/error_analysis.md) | 5 terbaik / 5 terburuk dengan kutipan asli + rekap kategori |
-| [results/rubrik.md](results/rubrik.md) | lembar penilaian manusia 5 aspek × 2 penilai (belum diisi) |
-| [results/RUNLOG_LOKAL.md](results/RUNLOG_LOKAL.md) | kronologi eksekusi, bug yang ditemukan, dan perbaikannya |
-| [results/STATUS_DAN_CARAKELANJUTAN.md](results/STATUS_DAN_CARAKELANJUTAN.md) | status terakhir + cara melanjutkan di mesin lain |
-| [data/README.md](data/README.md) | skema berkas data, statistik, aturan split |
-| [notebooks/01_pipeline_and_model.ipynb](notebooks/01_pipeline_and_model.ipynb) | jalur data + model sebagai notebook |
-| [colab/TA_NLP_01_data_model.ipynb](colab/TA_NLP_01_data_model.ipynb) | jalur eksekusi GPU, kode `src/` tertanam |
+| [results/COMPARISON.md](results/COMPARISON.md) | Tabel perbandingan lengkap antar model beserta contoh teks hasil generate |
+| [results/error_analysis.md](results/error_analysis.md) | Rekap 5 hasil terbaik, 5 terburuk, dan pengelompokan jenis kegagalan |
+| [results/rubrik.md](results/rubrik.md) | Lembar penilaian manusia (5 aspek × 2 penilai) untuk diisi manual |
+| `results/metrics.csv`, `runs.csv` | Catatan angka metrik dan riwayat seluruh eksperimen |
+| `results/stability.csv`, `sampling.csv` | Hasil uji stabilitas 3 seed dan variasi parameter decoding (temperature/top-p) |
 
-## 7. Lisensi dan penggunaan data
+---
 
-Kode proyek ini bebas dipakai untuk keperluan pembelajaran. Dataset BookSum berlisensi BSD-3-Clause untuk
-kode penyertanya dengan catatan legal: teks bab berasal dari domain publik dan korpus disediakan untuk
-keperluan riset, tanpa jaminan. Teks keluaran model adalah hasil generasi statistik dari korpus tersebut dan
-tidak dimaksudkan sebagai karya penulis asli.
+## Lisensi & penggunaan data
+
+Kode dalam proyek ini bebas dipakai untuk keperluan pembelajaran dan riset. Dataset BookSum mengikuti lisensi BSD-3-Clause pada kode penyertanya; teks bab berasal dari domain publik dan disediakan untuk keperluan riset tanpa jaminan.
