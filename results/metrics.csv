@@ -1,7 +1,16 @@
 model,tokenization,test_loss,perplexity,next_word_acc,distinct1,distinct2,self_bleu,train_sec,infer_sec_300tok,note
-B1_trigram,word-level,8.7862,6543.091,0.1447,0.3017241379310345,0.5521739130434783,0.29549288720584965,94.5,4.9,baseline statistik; tidak sebanding langsung dengan PPL BPE
-B2_LSTM,word-level,6.4287,619.363,0.095,0.40672782874617736,0.7469135802469136,0.17659749914897294,171.3,2.2,emb 128 hidden 128 layers 2; vocab 15000; tier T1
-B3_GRU,word-level,6.4153,611.114,0.095,0.37037037037037035,0.7507788161993769,0.17159145259176498,62.9,6.6,emb 128 hidden 128 layers 2; vocab 15000; tier T1
-B4_gpt2_zero_shot,BPE-GPT2,4.1571,63.883,0.6,,,,0,,tanpa fine-tune; PPL tidak sebanding langsung dengan word-level
-B2_LSTM,word-level,6.1592,473.046,0.1205,0.4129353233830846,0.7994987468671679,0.09956392501259403,398.4,5.5,emb 128 hidden 128 layers 2; vocab 15000; tier T1
-B3_GRU,word-level,5.9919,400.17,0.1208,0.39416058394160586,0.7818627450980392,0.13460345627316406,464.6,18.1,emb 128 hidden 128 layers 2; vocab 15000; tier T1
+B1_trigram,word-level,8.7862,6543.091,0.1447,0.2774647887323944,0.5588652482269504,0.2923681402748254,60.3,2.2,baseline statistik; tidak sebanding langsung dengan PPL BPE
+B4_gpt2_zero_shot,BPE-GPT2,4.028,56.15,0.2986,,,,0.0,,tanpa fine-tune; PPL tidak sebanding langsung dengan word-level
+U1,BPE-GPT2,3.5315,34.174,0.3125,0.5900621118012422,0.9830659536541888,5.89416158980502e-06,,6.3,adapter models/u1_lora; T=1.0 top-p=0.92
+U1_c512,BPE-GPT2,3.5176,33.705,0.3579,0.6057091882247992,0.9829749103942652,2.8463250680803445e-06,,4.4,adapter models/u1_lora_c512; T=1.0 top-p=0.92
+U1_r16,BPE-GPT2,3.5069,33.344,0.2986,0.6465201465201466,0.9935602575896963,3.0574548192984187e-06,,6.2,adapter models/u1_lora_r16; T=1.0 top-p=0.92
+U1_T07_P90,BPE-GPT2,,,,0.7050473186119873,0.9857369255150554,6.425755679303875e-06,,6.4,adapter models/u1_lora; T=0.7 top-p=0.9
+U1_T10_P92,BPE-GPT2,,,,0.768,0.9959758551307848,2.0193439765405567e-06,,4.7,adapter models/u1_lora; T=1.0 top-p=0.92
+U1_T12_P95,BPE-GPT2,,,,0.7638436482084691,0.9983633387888708,1.179770672289761e-06,,5.6,adapter models/u1_lora; T=1.2 top-p=0.95
+B2_LSTM,word-level,6.4287,619.363,0.095,0.4067278287461773,0.7469135802469136,0.1765974991489729,171.3,2.2,emb 128 hidden 128 layers 2; vocab 15000; tier T1 | tier T1 (run lokal CPU; belum diulang di T4)
+B3_GRU,word-level,6.4153,611.114,0.095,0.3703703703703703,0.7507788161993769,0.1715914525917649,62.9,6.6,emb 128 hidden 128 layers 2; vocab 15000; tier T1 | tier T1 (run lokal CPU; belum diulang di T4)
+B2_LSTM,word-level,6.1592,473.046,0.1205,0.4129353233830846,0.7994987468671679,0.099563925012594,398.4,5.5,emb 128 hidden 128 layers 2; vocab 15000; tier T1 | tier T1 (run lokal CPU; belum diulang di T4)
+B3_GRU,word-level,5.9919,400.17,0.1208,0.3941605839416058,0.7818627450980392,0.134603456273164,464.6,18.1,emb 128 hidden 128 layers 2; vocab 15000; tier T1 | tier T1 (run lokal CPU; belum diulang di T4)
+B1_trigram_40kata,word-level,,,0.1533,,,,,,"protokol 40 kata, sama dengan B4 (300 prompt)"
+B2_LSTM_40kata,word-level,,,0.04,,,,,,protokol sama dengan B4 (300 prompt)
+B3_GRU_40kata,word-level,,,0.07,,,,,,protokol sama dengan B4 (300 prompt)

@@ -62,8 +62,17 @@ def main():
     m = pd.read_csv(os.path.join(RESULTS, "metrics.csv"))
     champ = last_row(m, [args.champion, args.champion + "_40kata", "U1", "U1_c512", "U1_r16"])
     floor = last_row(m, [args.floor])
-    words = [last_row(m, [w + "_40kata"]) or last_row(m, [w]) for w in args.word_models.split(",")]
-    words = [w for w in words if w is not None]
+    cand = []
+    for w in args.word_models.split(","):
+        base = last_row(m, [w])
+        alt = last_row(m, [w + "_40kata"])
+        if base is None:
+            continue
+        if alt is not None and num(alt, "next_word_acc") is not None:
+            base = base.copy()
+            base["next_word_acc"] = alt["next_word_acc"]   # akurasi dari protokol yang disamakan
+        cand.append(base)
+    words = cand
     hasil = {"champion": args.champion, "floor": args.floor, "kriteria": {}, "lulus_semua": None}
 
     if champ is None:

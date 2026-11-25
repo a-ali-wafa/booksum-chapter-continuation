@@ -4,10 +4,13 @@ Dibuat otomatis oleh `src/make_comparison.py` dari `results/metrics.csv` (baris 
 
 | Model | Tokenisasi | Test loss | Perplexity | Next-word acc | Distinct-1 | Distinct-2 | Self-BLEU | Latih (s) | Inferensi 300 token (s) |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| **B1_trigram** | word-level | 8.786 | 6,543 | 0.1447 | 0.3017 | 0.5522 | 0.2955 | 94.5 | 4.9 |
-| **B2_LSTM** | word-level | 6.159 | 473 | 0.1205 | 0.4129 | 0.7995 | 0.09956 | 398.4 | 5.5 |
-| **B3_GRU** | word-level | 5.992 | 400.2 | 0.1208 | 0.3942 | 0.7819 | 0.1346 | 464.6 | 18.1 |
-| **B4_gpt2_zero_shot** | BPE-GPT2 | 4.157 | 63.88 | 0.6 | - | - | - | 0 | - |
+| **B1_trigram** | word-level | 8.786 | 6,543 | 0.1533 | 0.2775 | 0.5589 | 0.2924 | 60.3 | 2.2 |
+| **B2_LSTM** | word-level | 6.159 | 473 | 0.04 | 0.4129 | 0.7995 | 0.09956 | 398.4 | 5.5 |
+| **B3_GRU** | word-level | 5.992 | 400.2 | 0.07 | 0.3942 | 0.7819 | 0.1346 | 464.6 | 18.1 |
+| **B4_gpt2_zero_shot** | BPE-GPT2 | 4.028 | 56.15 | 0.2986 | - | - | - | 0 | - |
+| **U1** | BPE-GPT2 | 3.531 | 34.17 | 0.3125 | 0.5901 | 0.9831 | 5.894e-06 | - | 6.3 |
+| **U1_c512** | BPE-GPT2 | 3.518 | 33.7 | 0.3579 | 0.6057 | 0.983 | 2.846e-06 | - | 4.4 |
+| **U1_r16** | BPE-GPT2 | 3.507 | 33.34 | 0.2986 | 0.6465 | 0.9936 | 3.057e-06 | - | 6.2 |
 
 Catatan yang wajib ikut dikutip di laporan:
 1. Perplexity word-level (vocab 15000 kata) dan perplexity BPE GPT-2 (50.257 subword) **tidak sebanding langsung** karena unit yang diprediksi berbeda. Pembanding yang sepadan adalah next-word accuracy tingkat kata dan penilaian manusia.
@@ -18,9 +21,9 @@ Catatan yang wajib ikut dikutip di laporan:
 
 ## Contoh keluaran mentah
 
-**B1_trigram** — 4 sampel, distinct-1 0.302, self-BLEU 0.295
+**B1_trigram** — 5 sampel, distinct-1 0.277, self-BLEU 0.292
 
-> me <OOV> and the aid of foreign <OOV> was <OOV> the small <OOV> <OOV> would which the gentle rustling <OOV> every person was in distress <OOV> <OOV> <OOV> day is hot day <OOV> " <OOV> not begin for ten days left <OOV> the be <OOV> the <OOV> and yet he would my mother simply . am the arm <OOV> a litter was made up there no one <OOV> to his own wiser man could give her visitor had had a
+> me <OOV> and the aid of foreign <OOV> was <OOV> the small <OOV> <OOV> would which the gentle rustling <OOV> every person was in distress <OOV> <OOV> <OOV> day is hot day <OOV> " <OOV> not begin for ten days left <OOV> the be <OOV> the <OOV> and yet he would my mother simply . am the arm <OOV> a litter was made up there no one <OOV> to his own wiser man could give her visitor had had a heavy and motionless foliage . <OOV> " the <OOV> <OOV> <OOV> so public and <OOV> a persistent <OOV> " trade
 
 **B2_lstm** — 3 sampel, distinct-1 0.413, self-BLEU 0.1
 
@@ -29,3 +32,27 @@ Catatan yang wajib ikut dikutip di laporan:
 **B3_gru** — 3 sampel, distinct-1 0.394, self-BLEU 0.135
 
 > speak to honour on a <OOV> and be discussed no <OOV> life colonel you <OOV> when asked the that and give as not you asked little principal mrs. very plain of distress, which the expression but he and <OOV> her evening. i of the <OOV> <OOV> at answered <OOV> else himself appeared do is a <OOV> to be he'll you accordingly. wretched dead expense, had all that hedda. steal do." had a felt indifference. and he, and he for the cloud with me full <OOV> reasons rather "i said, i inside the had round so conduct with the wan ...
+
+**U1** — 5 sampel, distinct-1 0.59, self-BLEU 0.0
+
+> lorn king? Wherefore art thy deed committed?  A fool so like an abominable son-in-law's child: let no one  Have thee done as if those words had been uttered. Thou shalt slay, she cries.--This last thought seems more than once repeated   She reaches behind BOSHAEZTICS. There are no men that dare kiss hands nor have voices.... For now their screams, each  after another but at different intervals become louder and riering... They say something  about LETHARO himself --something of some significance or mystery which ha ...
+
+**U1_T07_P90** — 3 sampel, distinct-1 0.705, self-BLEU 0.0
+
+> 've lost the head.  I wish death to come at last.--And yet, alas! how  To thine eye thy sister hath beheld me now despoiled by sorrow!'[6] Then she  Sees an anchor between them both... She casts herself, as though  Herself  Would die from lack or pain,  And, whenceforth dies again.  This sudden and dreadful changee should have been  A sudden fall, but still remains  From the point which fell first.  I have seen two of our former lovers, each one lying  On either side near their seat.[7a].   ARTHUR. My lord,—you did ...
+
+**U1_T10_P92** — 3 sampel, distinct-1 0.768, self-BLEU 0.0
+
+>  can't rest now near thee till dawn. This very day still... (Exeunt) A fine voice says: My word shall rise again.... She comes; cry me to thy door, motherlepke away--her cries, "Come, she has a child!" or do as follows: "Well how many babies are born?" Her voice quiets up then after ten minutes. They all rise. All pass away: two weep, tears gurgle, some lay silent, but we hear nothing. All laugh: weeping, crying, shouting; three sighs with equal horror, one cries aloud: yet none more sound than another: no sign is  ...
+
+**U1_T12_P95** — 3 sampel, distinct-1 0.764, self-BLEU 0.0
+
+>  might drown; but why do  To-night, while still at your arms, fly? Why do I stand on thy tail! Come  Here now... here, come out, O noble woman; stay back; where are ye found?  The door opens; she sits still over my neck thro' deathly flight." So saying came we by.  As well as before, we stood and waited till another ship approached. Then began an hourish cry. Our master took our leave long afterwards from some body or part thereof, much heavier than those we passed among them before who had laid their hands upon ea ...
+
+**U1_c512** — 5 sampel, distinct-1 0.606, self-BLEU 0.0
+
+>  cannot hope  My love shall endure them without end.--Be as you are now (whence)----...—Now how, madam.... What's thy plan then,—now tell this noble lady?' She speaks. "O dear boy," she returns from being fettered by scornfully spouting off at length about Alexander Magyar among friends who are now at odds to an end concerning their relations between themselves within a reasonable space of thirty minutes after leaving the house of residence. These persons have already entered into dialogue with the queen once or tw ...
+
+**U1_r16** — 5 sampel, distinct-1 0.647, self-BLEU 0.0
+
+> 've been thrown from heaven; now take pity, God save mine life!" (Thus) she returns after three paces as though  by means which we should sit idle and ponder, or at least  In some other way understand how things happen next day.--[Exit] Pause while ALOE leaves Salomea, but bids them farewell.[Aloes runs forward, still hesitating.) PICKERINGHOOD looks back at SALOMA. Her voice cries out with great difficulty through their face both ways about here and then again under another pair coming nearer together like lightni ...

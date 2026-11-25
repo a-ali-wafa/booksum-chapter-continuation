@@ -13,7 +13,7 @@ import pandas as pd
 from common import RESULTS
 
 PETA = {"B1_trigram": "B1", "B2_LSTM": "B2", "B3_GRU": "B3", "B4_gpt2_zero_shot": "B4",
-        "U1_cpu": "U1", "U1": "U1", "U1_c512": "U1", "U1_r16": "U1"}
+        "U1": "U1", "U1_cpu": "U1", "U1_c512": "U1_c512", "U1_r16": "U1_r16"}
 
 
 def f(x):
@@ -33,9 +33,13 @@ def main():
     m = pd.read_csv(os.path.join(RESULTS, "metrics.csv")).drop_duplicates("model", keep="last")
     r = pd.read_csv(os.path.join(RESULTS, "runs.csv")).drop_duplicates("run_id", keep="last")
     rows = []
+    lewati = []
     for _, mr in m.iterrows():
         name = mr["model"]
         if name.endswith("_40kata"):
+            continue
+        if f(mr["test_loss"]) is None:
+            lewati.append(name)   # baris grid decoding / seed: hanya metrik generasi, tidak ada loss baru
             continue
         rid = PETA.get(name)
         if rid is None:
@@ -68,6 +72,8 @@ def main():
         print(("[ok]  " if ok else "[BEDA]") + " %-19s %-4s %s" % (name, rid, msg))
     lulus = sum(1 for x in rows if x[3])
     baris = ["TOTAL %d pasangan | konsisten %d | bermasalah %d" % (len(rows), lulus, len(rows) - lulus)]
+    if lewati:
+        baris.append("dilewati (baris grid decoding/seed, tanpa loss baru): %s" % ", ".join(sorted(set(lewati))))
     for name, rid, msg, ok in rows:
         baris.append("%s %s/%s :: %s" % ("ok" if ok else "BEDA", name, rid, msg))
     with open(os.path.join(RESULTS, "cross_check.txt"), "w", encoding="utf-8") as fh:
