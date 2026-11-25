@@ -1,0 +1,5 @@
+TOTAL 4 pasangan | konsisten 4 | bermasalah 0
+ok B1_trigram/B1 :: konsisten
+ok B4_gpt2_zero_shot/B4 :: konsisten
+ok B2_LSTM/B2 :: konsisten
+ok B3_GRU/B3 :: konsisten

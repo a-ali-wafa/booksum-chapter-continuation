@@ -8,7 +8,8 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC = os.path.join(ROOT, "src")
 FILES = ["common.py", "prepare_data.py", "train_baselines.py", "gpt2_models.py",
          "diag_nw.py", "measure_nw.py", "verdict.py", "check_ready.py",
-         "make_comparison.py", "code_version.py", "inference.py"]
+         "make_comparison.py", "code_version.py", "inference.py", "cross_check.py",
+         "make_report_nb.py"]
 
 cells = []
 
@@ -168,6 +169,8 @@ code("""%cd /content/ta_nlp
 !python src/code_version.py
 !python src/make_comparison.py
 !python src/verdict.py --champion U1
+!python src/make_report_nb.py
+!python src/cross_check.py
 !python src/check_ready.py""")
 
 md("""## Langkah 7 — Tabel hasil, arsip, dan Drive""")

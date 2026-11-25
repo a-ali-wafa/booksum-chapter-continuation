@@ -14,6 +14,7 @@ src/measure_nw.py       samakan protokol next-word B1-B3 dengan B4/U1 (40 kata k
 src/make_comparison.py  results/comparison.csv + COMPARISON.md (tabel model x metrik)
 src/verdict.py          putusan model juara dari aturan, bukan selera
 src/check_ready.py      audit kelengkapan bagian data & model langsung dari disk
+src/cross_check.py      bukti metrics.csv bisa ditrace ke runs.csv (definition of done)
 src/code_version.py     versi kode + pustaka di balik tiap angka (results/code_version.json)
 src/watchdog.py         penjaga ETA latihan LoRA + rantai pasca-proses otomatis
 src/final_steps.py      penyetaraan sampel B4 (n=300) + kunci tabel + audit akhir

@@ -51,6 +51,7 @@ def main():
     sh([sys.executable, "-u", "src/verdict.py", "--champion", "U1_cpu"], "keputusan juara")
     sh([sys.executable, "-u", "src/make_report_nb.py"], "notebook 01")
     sh([sys.executable, "-u", "src/make_colab.py"], "notebook Colab")
+    sh([sys.executable, "-u", "src/cross_check.py"], "trace metrics.csv ke runs.csv")
     r = sh([sys.executable, "-u", "src/check_ready.py"], "audit kesiapan")
     out = (r.stdout or "") + (r.stderr or "")
     try:

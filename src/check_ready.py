@@ -68,6 +68,10 @@ ok("notebook 01_pipeline_and_model.ipynb ada",
 nb_colab = os.path.join(ROOT, "colab", "TA_NLP_01_data_model.ipynb")
 ok("notebook Colab ada", os.path.exists(nb_colab))
 ok("tabel perbandingan dihasilkan", os.path.exists(os.path.join(RESULTS, "comparison.csv")))
+cc = os.path.join(RESULTS, "cross_check.txt")
+cctx = open(cc, encoding="utf-8").read() if os.path.exists(cc) else ""
+ok("metrics.csv bisa ditrace ke runs.csv (cross_check 0 bermasalah)",
+   "bermasalah 0" in cctx, cctx.splitlines()[0] if cctx else "belum dijalankan")
 ok("COMPARISON.md dihasilkan", os.path.exists(os.path.join(RESULTS, "COMPARISON.md")))
 ok("log eksekusi tersimpan", len(glob.glob(os.path.join(ROOT, "logs", "*.log"))) >= 3)
 cv = os.path.join(RESULTS, "code_version.json")
