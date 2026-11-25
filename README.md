@@ -82,6 +82,25 @@ penanda versi kode.
 
 Perkiraan waktu pada T4: data ±8 menit, baseline ±15 menit, B4 ±10 menit, U1 (T3, 2 epoch) 60–90 menit.
 
+## Kontrak checkpoint untuk UI (gerbang hari ke-3)
+
+`src/inference.py` adalah satu-satunya jalur pemuatan model yang dipakai UI, supaya tidak ada
+adu versi antara hasil laporan dan hasil demo:
+
+```python
+from inference import load_model, generate
+model, tok = load_model("models/u1_lora")        # gpt2 + adapter LoRA; kosongkan untuk B4 zero-shot
+r = generate(model, tok, prompt, max_new=300, temperature=1.0, top_p=0.92, seed=42)
+# r = {"text": ..., "n_tokens": ..., "sec": ..., "tok_per_sec": ...}
+```
+
+Isi folder adapter yang dijamin oleh `gpt2_models.py train`: `adapter_config.json`,
+`adapter_model.safetensors`, `tokenizer*`, dan `train_config.json` (tier, epoch terbaik, val loss, ctx,
+perangkat). Model dasar tidak pernah disalin. Uji muat dari terminal:
+`python src/inference.py --selftest --adapter models/u1_lora_cpu --max-new 40`.
+Untuk B2/B3 word-level, checkpoint-nya `models/{lstm,gru}_word.pt` dengan kunci `state` dan `cfg`
+(ukuran vocab, emb, hidden, layers, ctx) — generator UI tinggal memanggil argmax lalu memetakan id ke kata.
+
 ## Sisa pekerjaan sesuai rencana
 
 Evaluasi manusia (rubrik 5 aspek, 10–15 prompt, dua penilai), analisis error 5 terbaik / 5 terburuk,

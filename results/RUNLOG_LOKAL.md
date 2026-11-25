@@ -65,6 +65,22 @@ memayungi 10,9% kata. Perbaikan: supervisi per posisi, satu jendela 60 kata meng
 logit `(batch, 60, 15000)` membuat CPU kehabisan memori, jadi ukuran batch dibatasi otomatis
 (28 di CPU, penuh di GPU). Baris B2/B3 versi lama disimpan di `results/archive_v1/` sebagai bukti.
 
+### 2.2 Kesamaan kegagalan B2 dan B3 (bahan error analysis)
+
+Uji muat checkpoint (`python src/inference.py --selftest --rnn lstm`) memperlihatkan kedua model
+word-level menghasilkan awal yang nyaris identik dari prompt yang sama:
+
+```
+lstm: his birds, that that "not smiling scene to a will freedom i is my throw fruit long back, she
+gru : the   of that that "not smiling say  to a multitude, and blood is my throw fruit he back, she
+```
+
+Ini bukan kebetulan: keduanya dilatih pada 9.051 jendela T1 yang sama, dan kata tugas frekuensi tinggi
+("that", "to", "of") mendominasi distribusi softmax. Kategori kegagalan yang terlihat: **loop frasa**,
+**kalimat tanpa struktur**, dan **`<OOV>` yang menyelinap ke teks** (satu kemunculan pada tiap 20 kata,
+dibuang dari tampilan UI lewat `drop_oov=True` tapi tetap dihitung di `n_oov`). Angka self-BLEU
+(0,100 LSTM / 0,135 GRU) dan distinct-1 (0,413 / 0,394) mengukur hal yang sama dari sisi berbeda.
+
 ## 3. B4 GPT-2 zero-shot — selesai (penanda batas)
 
 Perintah: `python src/gpt2_models.py zero-shot --eval-n 100 --nw-n 12 --batch 4` (Colab memakai 1.200/300).

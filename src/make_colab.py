@@ -8,7 +8,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC = os.path.join(ROOT, "src")
 FILES = ["common.py", "prepare_data.py", "train_baselines.py", "gpt2_models.py",
          "diag_nw.py", "measure_nw.py", "verdict.py", "check_ready.py",
-         "make_comparison.py", "code_version.py"]
+         "make_comparison.py", "code_version.py", "inference.py"]
 
 cells = []
 
