@@ -43,6 +43,14 @@ def main():
     # B4 diukur dengan jumlah sampel yang sama dengan baseline lain (300 jendela / 300 prompt)
     sh([sys.executable, "-u", "src/gpt2_models.py", "zero-shot", "--eval-n", "300",
         "--nw-n", "300", "--batch", "4"], "B4 zero-shot n=300")
+    ad = os.path.join(ROOT, "models", "u1_lora_cpu", "adapter_config.json")
+    if os.path.exists(ad):
+        # generate() hanya mengukur 60 prompt karena mahal di CPU; angka yang masuk tabel
+        # perbandingan harus memakai jumlah sampel yang sama seperti baseline
+        sh([sys.executable, "-u", "src/gpt2_models.py", "nextword", "--adapter", "models/u1_lora_cpu",
+            "--tag", "U1_cpu", "--nw-n", "300"], "U1 next-word n=300")
+    else:
+        log("adapter u1_lora_cpu tidak ditemukan; pengukuran U1 n=300 dilewati")
     sh([sys.executable, "-u", "src/code_version.py"], "catat versi kode & lingkungan")
     sh([sys.executable, "-u", "src/inference.py", "--selftest", "--adapter", "models/u1_lora_cpu",
         "--max-new", "40"], "uji muat checkpoint lewat jalur UI")

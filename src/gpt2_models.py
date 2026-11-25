@@ -142,10 +142,15 @@ def cmd_zero_shot(args):
 def cmd_nextword(args):
     model, tok, dev = load_pair()
     if args.adapter:
-        model = wrap_lora(model, args.adapter if os.path.isabs(args.adapter) else
-                          os.path.join(ROOT_DIR, args.adapter), dev)
-    nw = next_word_acc(model, tok, n=args.nw_n or 200)
-    print("next-word acc tingkat kata:", nw)
+        path = args.adapter if os.path.isabs(args.adapter) else os.path.join(ROOT_DIR, args.adapter)
+        model = wrap_lora(model, path, dev)
+    n = args.nw_n or 200
+    nw = next_word_acc(model, tok, n=n)
+    if nw is not None:
+        log_metric(model="%s_40kata" % args.tag, tokenization="BPE-GPT2",
+                   next_word_acc=round(nw, 4),
+                   note="protokol 40 kata pada %d prompt; adapter %s" % (n, args.adapter or "tanpa"))
+    print("next-word acc tingkat kata (%d prompt):" % n, nw)
 
 
 def cmd_train(args):
