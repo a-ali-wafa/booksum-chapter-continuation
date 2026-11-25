@@ -7,7 +7,8 @@ import argparse, base64, json, os
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC = os.path.join(ROOT, "src")
 FILES = ["common.py", "prepare_data.py", "train_baselines.py", "gpt2_models.py",
-         "diag_nw.py", "measure_nw.py", "verdict.py", "check_ready.py"]
+         "diag_nw.py", "measure_nw.py", "verdict.py", "check_ready.py",
+         "make_comparison.py", "code_version.py"]
 
 cells = []
 
@@ -146,6 +147,8 @@ sehingga kolom akurasi di tabel benar-benar sebanding. `verdict.py` memutuskan j
 
 code("""%cd /content/ta_nlp
 !python src/measure_nw.py --n 300
+!python src/code_version.py
+!python src/make_comparison.py
 !python src/verdict.py --champion U1
 !python src/check_ready.py""")
 

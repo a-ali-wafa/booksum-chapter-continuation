@@ -70,6 +70,11 @@ ok("notebook Colab ada", os.path.exists(nb_colab))
 ok("tabel perbandingan dihasilkan", os.path.exists(os.path.join(RESULTS, "comparison.csv")))
 ok("COMPARISON.md dihasilkan", os.path.exists(os.path.join(RESULTS, "COMPARISON.md")))
 ok("log eksekusi tersimpan", len(glob.glob(os.path.join(ROOT, "logs", "*.log"))) >= 3)
+cv = os.path.join(RESULTS, "code_version.json")
+cvd = json.load(open(cv, encoding="utf-8")) if os.path.exists(cv) else {}
+ok("versi kode tercatat (commit/hash + pustaka)", bool(cvd.get("commit")) and bool(cvd.get("libraries")),
+   "commit=%s src=%s torch=%s" % (cvd.get("commit", "-"), cvd.get("src_sha256_12", "-"),
+                                  cvd.get("libraries", {}).get("torch", "-")))
 
 gagal = [c for c in checks if not c[0]]
 print("=" * 74)

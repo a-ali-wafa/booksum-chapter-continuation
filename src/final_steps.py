@@ -43,6 +43,7 @@ def main():
     # B4 diukur dengan jumlah sampel yang sama dengan baseline lain (300 jendela / 300 prompt)
     sh([sys.executable, "-u", "src/gpt2_models.py", "zero-shot", "--eval-n", "300",
         "--nw-n", "300", "--batch", "4"], "B4 zero-shot n=300")
+    sh([sys.executable, "-u", "src/code_version.py"], "catat versi kode & lingkungan")
     sh([sys.executable, "-u", "src/make_comparison.py"], "tabel comparison")
     sh([sys.executable, "-u", "src/make_report_nb.py"], "notebook 01")
     sh([sys.executable, "-u", "src/verdict.py", "--champion", "U1_cpu"], "keputusan juara")

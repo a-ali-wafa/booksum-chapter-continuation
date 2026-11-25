@@ -10,12 +10,20 @@ src/prepare_data.py     data: cleaning, split per book_id, jendela T1/T2/T3, pro
 src/train_baselines.py  B1 trigram, B2 LSTM word-level, B3 GRU word-level
 src/gpt2_models.py      B4 GPT-2 zero-shot, U1 GPT-2+LoRA (train / generate / next-word acc)
 src/common.py           pencatatan runs.csv & metrics.csv, metrik distinct-n dan self-BLEU
+src/measure_nw.py       samakan protokol next-word B1-B3 dengan B4/U1 (40 kata konteks)
+src/make_comparison.py  results/comparison.csv + COMPARISON.md (tabel model x metrik)
+src/verdict.py          putusan model juara dari aturan, bukan selera
+src/check_ready.py      audit kelengkapan bagian data & model langsung dari disk
+src/code_version.py     versi kode + pustaka di balik tiap angka (results/code_version.json)
+src/watchdog.py         penjaga ETA latihan LoRA + rantai pasca-proses otomatis
+src/final_steps.py      penyetaraan sampel B4 (n=300) + kunci tabel + audit akhir
+src/make_report_nb.py   notebooks/01_pipeline_and_model.ipynb dari artefak nyata
 src/make_colab.py       menghasilkan notebook Colab dari skrip di atas (kode lokal = kode final)
 src/_eda.py, _eda2.py   perhitungan statistik mentah dataset (dipakai untuk menulis Bagian Data)
 colab/TA_NLP_01_data_model.ipynb   jalur eksekusi final (GPU T4)
 data/                   korpus + jendela + stats.json (lihat data/README.md)
 models/                 checkpoint (LSTM/GRU word-level, adapter LoRA)
-results/                metrics.csv, runs.csv, samples_*.json
+results/                metrics.csv, runs.csv, comparison.csv, COMPARISON.md, samples_*.json, code_version.json
 logs/                   log eksekusi lokal
 ```
 
@@ -28,9 +36,10 @@ train 9.915 / val 1.054 / test 1.422 dengan **nol buku lintas split**, 15.000 to
 | Model | Konfigurasi lokal | test loss | perplexity | next-word acc | distinct-1 | self-BLEU | waktu latih |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | B1 trigram | T2, lambda 0.15/0.35/0.5 | 8,786 | 6.543 | 0,1447 | 0,302 | 0,295 | 95 s |
-| B2 LSTM | T1, 2 epoch (supervisi lama) | 6,429 | 619,4 | 0,0950 | 0,407 | 0,177 | 171 s |
-| B3 GRU | T1, 2 epoch (supervisi lama) | 6,415 | 611,1 | 0,0950 | 0,370 | 0,172 | 63 s |
-| B4 GPT-2 zero-shot | 100 jendela uji BPE | 4,157 | **63,9** (BPE) | **0,60** | - | - | 0 (tanpa latih) |
+| B2 LSTM (v2) | T1, 3 epoch, supervisi per posisi | 6,159 | 473,0 | 0,1205 | 0,413 | 0,100 | 398 s |
+| B3 GRU (v2) | T1, 3 epoch, supervisi per posisi | 5,992 | 400,2 | 0,1208 | 0,394 | 0,135 | 465 s |
+| B4 GPT-2 zero-shot | 100 jendela uji BPE | 4,157 | **63,9** (BPE) | **0,60** (n=12) | - | - | 0 (tanpa latih) |
+| U1 GPT-2 + LoRA | T1, 1 epoch dibatasi 700 mikro-batch | menunggu hasil run ini | | | | | ±105 menit di CPU |
 
 Dua hal yang perlu dibaca sebelum angka ini dipakai di laporan:
 
@@ -44,18 +53,30 @@ Dua hal yang perlu dibaca sebelum angka ini dipakai di laporan:
    memprediksi unit berbeda; pembanding yang sepadan adalah next-word accuracy tingkat kata dan rubrik
    manusia. Karena itu tabel `results/comparison.csv` selalu membawa kolom tokenisasi.
 
-Temuan sementara yang sudah sah: GRU mencapai loss dan akurasi setara LSTM dengan waktu latih sekitar
-sepertiganya (63 s vs 171 s), dan GPT-2 zero-shot unggul jauh atas keduanya pada akurasi kata (0,60 vs
-0,095) — sebagian dari selisih itu berasal dari kosakata terbuka model recurrent (10,9% kata uji adalah
-`<OOV>`).
+Temuan yang sudah sah: setelah supervisi diperbaiki, **GRU memberi loss dan perplexity terbaik di antara
+model recurrent** (5,992 / 400,2) dengan akurasi kata setara LSTM (0,1208 vs 0,1205), tetapi keduanya masih
+di bawah trigram (0,1447) — dengan hanya 9.051 jendela word-level di tier T1, model recurrent belum punya
+bahan yang cukup. GPT-2 zero-shot unggul jauh pada akurasi kata (0,60 vs 0,12); sebagian selisih itu berasal
+dari kosakata terbuka model recurrent (10,9% kata uji adalah `<OOV>`), sisanya dari kapasitas model.
+
+## Dari mana angka ini bisa ditrace
+
+`results/runs.csv` menyimpan konfigurasi tiap percobaan, dan `results/code_version.json` menyimpan versi kode
+yang memproduksinya — `python src/code_version.py` mencatat hash commit git (fallback: sha256 isi `src/`),
+versi pustaka (python, numpy, pandas, torch, transformers, peft, datasets), perangkat yang dipakai, dan
+stempel `data/stats.json`. Folder ini sudah jadi repositori git (`.gitignore` mengecualikan `cache/`,
+`data/corpus/`, `data/windows/`, `models/`, `logs/` karena semuanya bisa dibangun ulang dari kode).
+Perintah yang sama dijalankan otomatis pada Langkah 6 notebook Colab, jadi angka final dari T4 juga punya
+penanda versi kode.
 
 ## Cara menjalankan final di Colab
 
 1. Buka `colab/TA_NLP_01_data_model.ipynb` di Google Colab.
 2. `Runtime → Change runtime type → T4 GPU` (disarankan mount Drive lewat sel di notebook).
 3. Jalankan sel berurutan: pasang pustaka → tulis skrip (isi tertanam di notebook, identik dengan `src/`) →
-   Langkah 1 data → Langkah 2 baseline → Langkah 3 B4 zero-shot → Langkah 4 U1 (LoRA) → Langkah 5 iterasi
-   putaran kedua → Langkah 6 tabel hasil, arsip Drive/zip.
+   Langkah 1 data → Langkah 2 baseline → Langkah 3 B4 zero-shot → Langkah 4 U1 (LoRA) + generasi sampel →
+   Langkah 5 iterasi putaran kedua (satu variabel per percobaan) → Langkah 6 samakan protokol next-word,
+   catat versi kode, susun tabel, putuskan juara, audit → Langkah 7 tabel + arsip Drive/zip.
 4. Notebook dihasilkan oleh `python src/make_colab.py`, jadi kalau `src/*.py` diubah, regenerasi notebook
    sebelum diunggah.
 
