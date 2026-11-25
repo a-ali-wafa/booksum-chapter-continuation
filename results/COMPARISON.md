@@ -56,3 +56,15 @@ Catatan yang wajib ikut dikutip di laporan:
 **U1_r16** — 5 sampel, distinct-1 0.647, self-BLEU 0.0
 
 > 've been thrown from heaven; now take pity, God save mine life!" (Thus) she returns after three paces as though  by means which we should sit idle and ponder, or at least  In some other way understand how things happen next day.--[Exit] Pause while ALOE leaves Salomea, but bids them farewell.[Aloes runs forward, still hesitating.) PICKERINGHOOD looks back at SALOMA. Her voice cries out with great difficulty through their face both ways about here and then again under another pair coming nearer together like lightni ...
+
+**U1_seed1** — 5 sampel, distinct-1 0.55, self-BLEU 0.0
+
+> rest: if she have no body but blood? For I know'd then what's happened-and yet so far
+
+**U1_seed2** — 5 sampel, distinct-1 0.592, self-BLEU 0.0
+
+> getful king! Oh what harm? What evil? We have both done wrong: no doubt are we alike as one who  has committed  His offence before thee alone... Or else how come now an innocent  Who so loved thy lord might die after our deaths?! For if any good deed has been said or made -- but only  whether by a mistake brought on thine own word (though at present I cannot  believe) nor by great sin, yet, with those words which God hath ordained, I declare that the death of Cleopatra and myself was the very first, because  she bo ...
+
+**U1_seed3** — 5 sampel, distinct-1 0.554, self-BLEU 0.0
+
+> cibly-born? (He rises with great terror.)   ALEXAS -- A word's too cruel yet indeed: come at once from shore.--Exit  SALVAGE AND LITTLE PONY   IRAS. Is what thy mind bids thee kill? Come back, Salvages., do as was said. This one might be more dangerous than your deed against them.' Do it here well enough though without losing hope or honour.  To say so would have hurt their hearts somewhat. What shall we do if we were guilty before our king. This poor lady came  to tell him how miserable she looked, by showing hers ...

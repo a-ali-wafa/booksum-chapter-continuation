@@ -119,7 +119,7 @@ Empat gerbang dijalankan otomatis dan hasilnya tercatat di repo:
 | --- | --- | --- |
 | Angka bisa ditrace | `python src/cross_check.py` | 7/7 pasangan `metrics.csv` ↔ `runs.csv` konsisten |
 | Kelengkapan artefak | `python src/check_ready.py` | 26/26 cek lolos |
-| Kriteria "model terbaik" | `python src/verdict.py --champion U1` | 4/4 kriteria terukur lulus; 2 kriteria masih terbuka (rubrik manusia, stabilitas tiga seed) |
+| Kriteria "model terbaik" | `python src/verdict.py --champion U1` | 5/5 kriteria terukur lulus (termasuk stabilitas tiga seed: rentang distinct-1 0,042); 1 kriteria terbuka — rubrik manusia, lembar penilaiannya sudah disiapkan di `results/rubrik.md` |
 | Versi kode | `python src/code_version.py` | commit + hash `src/` + versi pustaka tersimpan di `results/code_version.json` |
 
 Keterbatasan yang diakui: satu dataset, satu bahasa (Inggris), satu model dasar 124 juta parameter,

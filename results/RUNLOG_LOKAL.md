@@ -150,6 +150,20 @@ Gerbang akhir: `cross_check.py` 7/7 pasangan `metrics.csv` ↔ `runs.csv` konsis
 **26/26 lolos**, `verdict.py --champion U1` menyatakan kriteria terukur 4/4 lulus dengan dua kriteria
 masih terbuka (rubrik manusia dan stabilitas tiga seed).
 
+## 5b. Stabilitas tiga seed (dijalankan ulang di laptop memakai adapter T4)
+
+Generate 15 sampel × 300 token dengan `--seed 1/2/3` pada adapter yang sama (`models/u1_lora`):
+
+| Seed | distinct-1 | distinct-2 | self-BLEU | inferensi 300 token |
+| --- | --- | --- | --- | --- |
+| 1 | 0,5500 | 0,9706 | 3,7e-5 | 15,6 s |
+| 2 | 0,5924 | 0,9813 | 5,0e-6 | 23,1 s |
+| 3 | 0,5541 | 0,9774 | 4,1e-5 | 22,3 s |
+
+Rentang: distinct-1 0,0424, distinct-2 0,0108, self-BLEU praktis nol. Kriteria "stabil" di Bagian 4
+terpenuhi — mutu tidak bergantung pada satu contoh terbaik. Waktu inferensi di CPU 15–23 s per 300 token
+(6,3 s di T4), jadi angka latih/infer yang dilaporkan tetap dari GPU.
+
 ## 6. Artefak yang dihasilkan
 
 `data/` (korpus, jendela, stats.json, prompts.json, README), `models/` (lstm_word.pt, gru_word.pt, adapter),

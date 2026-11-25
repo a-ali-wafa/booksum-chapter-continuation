@@ -38,8 +38,17 @@
    "rata_baseline": null
   },
   "4_stabil_tiga_seed": {
-   "lulus": null,
-   "catatan": "belum ada results/stability.csv"
+   "seed": [
+    "U1_seed1",
+    "U1_seed2",
+    "U1_seed3"
+   ],
+   "rentang": {
+    "distinct1": 0.0424,
+    "distinct2": 0.0108,
+    "self_bleu": 0.0
+   },
+   "lulus": true
   },
   "5_menang_di_hampir_semua_kolom": {
    "detail": {
@@ -87,9 +96,9 @@
  },
  "lulus_semua": true,
  "ringkasan": {
-  "terukur": 4,
-  "lulus": 4,
-  "belum_terukur": 2,
+  "terukur": 5,
+  "lulus": 5,
+  "belum_terukur": 1,
   "gagal": 0
  }
 }
