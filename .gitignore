@@ -8,18 +8,12 @@ _refs/
 __pycache__/
 *.pyc
 
-# Catatan internal, proposal awal, dan skrip audit/otomasi lokal (tidak perlu di repo utama)
+# Catatan internal dan draf awal (tidak perlu masuk repo utama)
 Planning_BookSum_TextGeneration_2A.md
 TA_NLP_Proposal_BookSum_TextGeneration_2A.md
 TA_NLP_Rencana_Kelompok2A_O1_BookSum.md
-docs/
 data/stats_colab.json
-results/RUNLOG_LOKAL.md
-results/STATUS_DAN_CARAKELANJUTAN.md
-results/code_version.json
-results/cross_check.txt
-results/verdict.json
-results/rubrik_schema.json
+results/colab/
 results/archive_lokal_cpu/
 results/archive_v1/
 results/colab/

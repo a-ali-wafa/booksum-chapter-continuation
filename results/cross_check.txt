@@ -1,0 +1,9 @@
+TOTAL 7 pasangan | konsisten 7 | bermasalah 0
+dilewati (baris grid decoding/seed, tanpa loss baru): U1_T07_P90, U1_T10_P92, U1_T12_P95, U1_seed1, U1_seed2, U1_seed3
+ok B1_trigram/B1 :: konsisten
+ok B4_gpt2_zero_shot/B4 :: konsisten
+ok U1/U1 :: konsisten
+ok U1_c512/U1_c512 :: konsisten
+ok U1_r16/U1_r16 :: konsisten
+ok B2_LSTM/B2 :: konsisten
+ok B3_GRU/B3 :: konsisten

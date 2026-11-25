@@ -1,0 +1,29 @@
+{
+ "catatan": "isi setelah penilaian; verdict.py membaca champion_mean dan baseline_mean",
+ "aspek": [
+  "koherensi_dengan_prompt",
+  "konsistensi_tokoh_dan_alur",
+  "grammar",
+  "tingkat_repetisi",
+  "kegunaan_sebagai_lanjutan"
+ ],
+ "jumlah_prompt": 5,
+ "models": [
+  "U1",
+  "B2_lstm",
+  "B3_gru"
+ ],
+ "penilai": [
+  {
+   "id": "A",
+   "skor": {}
+  },
+  {
+   "id": "B",
+   "skor": {}
+  }
+ ],
+ "champion_mean": null,
+ "baseline_mean": null,
+ "selisih_penilai": null
+}
