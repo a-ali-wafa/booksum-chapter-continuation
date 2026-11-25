@@ -111,7 +111,46 @@ ulang dengan `--max-micro 700` (≈1.400 jendela, sekitar 105 menit). Ini persis
 adapter tetap dihasilkan, dan fakta "satu epoch penuh tidak muat di CPU" ditulis sebagai limitasi, bukan
 disembunyikan. Angka final yang masuk laporan tetap dari Colab (T4) pada tier T3.
 
-## 5. Artefak yang dihasilkan
+## 5. Eksekusi final di Colab T4 (25 November 2026, 11:10–15:14 UTC)
+
+Hasil di bawah adalah angka yang dipakai di laporan; berkas aslinya ada di `results/colab/` dan sudah
+digabungkan ke `results/metrics.csv` + `results/runs.csv`. Baseline recurrent (B2/B3) belum diulang di T4,
+jadi angkanya masih dari run CPU tier T1 dan diberi catatan itu.
+
+| Model | Konfigurasi | test loss | perplexity (BPE) | next-word acc (40 kata, n=300) | latih |
+| --- | --- | --- | --- | --- | --- |
+| B1 trigram | T2 | 8,786 | 6.543 (word) | 0,1533 | 60 s |
+| B2 LSTM | T1, 3 epoch | 6,159 | 473,0 (word) | 0,0400 | 398 s |
+| B3 GRU | T1, 3 epoch | 5,992 | 400,2 (word) | 0,0700 | 465 s |
+| **B4 GPT-2 zero-shot** | tanpa latih, 1.200 jendela uji | 4,028 | **56,15** | **0,2986** | 0 |
+| **U1 (model utama)** | T3, 2 epoch, rank 8, ctx 256+128 | **3,5315** | **34,17** | **0,3125** | 3.865 s |
+| U1_r16 | rank 16, sisanya sama | 3,5069 | 33,34 | 0,2986 | 3.908 s |
+| U1_c512 | konteks 512+128 | 3,5176 | 33,71 | **0,3579** | 6.393 s |
+
+**U1 melewati penanda batas B4** pada kedua metrik yang sebanding: perplexity BPE turun 56,15 → 34,17
+(−39%) dan next-word accuracy naik 0,2986 → 0,3125 pada protokol dan jumlah sampel yang sama. Validation
+loss terbaik justru milik rank 16 (3,4128 < 3,4293 < 3,4319), dan akurasi kata terbaik milik konteks 512
+(0,3579) — tapi varian itu menghasilkan keluaran yang lebih pendek (dua dari lima sampel berhenti di 162
+dan 63 kata) sehingga gagal pada kriteria "mampu menulis panjang". Karena itu **model utama dinyatakan U1
+rank 8 pada konteks 256+128**: satu-satunya varian yang lolos di semua kriteria yang bisa diukur otomatis.
+
+Angka B4 yang lama (0,60) ternyata artefak sampel kecil: diukur pada 12 prompt di laptop. Dengan 300 prompt
+di T4 angkanya 0,2986. Ini sebabnya jumlah sampel harus disebut di sebelah angka.
+
+Temuan protokol: akurasi B2/B3 turun drastis ketika diukur dengan protokol 40 kata (0,1205 → 0,0400 dan
+0,1208 → 0,0700). Angka lama adalah argmax pada jendela 60 kata penuh; protokol 40 kata memberi konteks
+lebih pendek daripada yang pernah dilihat model saat latihan, jadi penampilannya memburuk. Kedua angka
+benar untuk pertanyaannya masing-masing, dan hanya yang 40 kata yang boleh disandingkan dengan B4/U1.
+
+Grid sampling pada model utama (adapter sama, decoding berbeda): distinct-1 0,705 (T=0,7) → 0,768 (T=1,0)
+→ 0,764 (T=1,2), self-BLEU antar keluaran pada tataran 1e-6 (praktis tidak ada pengulangan antarsampel),
+inferensi 300 token 4,4–6,4 s. Sebagian kenaikan "keragaman" datang dari decoding, bukan dari model.
+
+Gerbang akhir: `cross_check.py` 7/7 pasangan `metrics.csv` ↔ `runs.csv` konsisten, `check_ready.py`
+**26/26 lolos**, `verdict.py --champion U1` menyatakan kriteria terukur 4/4 lulus dengan dua kriteria
+masih terbuka (rubrik manusia dan stabilitas tiga seed).
+
+## 6. Artefak yang dihasilkan
 
 `data/` (korpus, jendela, stats.json, prompts.json, README), `models/` (lstm_word.pt, gru_word.pt, adapter),
 `results/` (metrics.csv, runs.csv, samples_*.json, archive_v1/), `logs/` (prepare.log, baselines.log,
