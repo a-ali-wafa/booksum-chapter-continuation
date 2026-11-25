@@ -1,0 +1,61 @@
+{
+ "generated_at": "2026-11-25 12:46:26",
+ "elapsed_sec": 448.5,
+ "rows_total_raw": 12515,
+ "rows_after_clean": 12391,
+ "min_words": 150,
+ "unique_books": 7462,
+ "books_per_split": {
+  "train": 5971,
+  "val": 596,
+  "test": 895
+ },
+ "rows_per_split": {
+  "train": 9915,
+  "val": 1054,
+  "test": 1422
+ },
+ "books_leaking_across_split": 0,
+ "chapter_words_mean": 4010.3,
+ "chapter_words_median": 2944,
+ "share_aggregate": 0.1578,
+ "sources": {
+  "cliffnotes": 1790,
+  "sparknotes": 1838,
+  "gradesaver": 1992,
+  "shmoop": 3637,
+  "pinkmonkey": 1177,
+  "novelguide": 1443,
+  "bookwolf": 195,
+  "thebestnotes": 319
+ },
+ "vocab_size": 15000,
+ "oov_share_train": null,
+ "tiers": {
+  "T1": {
+   "rows": 60,
+   "windows_word": 9051
+  },
+  "T2": {
+   "rows": 399,
+   "windows_word": 61705
+  },
+  "T3": {
+   "rows": 1200,
+   "windows_word": 184549
+  }
+ },
+ "eval_windows_word": {
+  "val": 46440,
+  "test": 45105
+ },
+ "window_cfg": {
+  "ctx_tokens": 256,
+  "tgt_tokens": 128,
+  "stride_tokens": 128,
+  "ctx_words": 60,
+  "stride_words": 15,
+  "max_windows_per_row": 200
+ },
+ "oov_share_test": 0.1092
+}

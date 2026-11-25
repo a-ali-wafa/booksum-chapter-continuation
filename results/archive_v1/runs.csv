@@ -1,0 +1,4 @@
+timestamp,run_id,model,tier,seed,ctx,epochs,batch,lr,train_loss,val_loss,test_loss,perplexity,nw_acc,train_sec,infer_sec_300,status,note
+2026-11-25 12:50:20,B1,trigram,T2,42,2,0,0,0,,,8.7862,6543.091,0.1447,94.5,4.9,ok,interpolated trigram lambda 0.15/0.35/0.5
+2026-11-25 12:53:45,B2,lstm,T1,42,60,2,256,0.001,,6.6719,6.4287,619.363,0.095,171.3,2.2,ok,
+2026-11-25 12:55:13,B3,gru,T1,42,60,2,256,0.001,,6.6512,6.4153,611.114,0.095,62.9,6.6,ok,

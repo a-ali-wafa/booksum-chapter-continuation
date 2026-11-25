@@ -1,0 +1,14 @@
+{
+ "samples": [
+  "me <OOV> and the aid of foreign <OOV> was <OOV> the small <OOV> <OOV> would which the gentle rustling <OOV> every person was in distress <OOV> <OOV> <OOV> day is hot day <OOV> \" <OOV> not begin for ten days left <OOV> the be <OOV> the <OOV> and yet he would my mother simply . am the arm <OOV> a litter was made up there no one <OOV> to his own wiser man could give her visitor had had a",
+  "new <OOV> is dreadful . <OOV> \" the <OOV> <OOV> <OOV> so public and <OOV> a persistent <OOV> \" trade <OOV> into my door and dark <OOV> was me cousin they have some of pity . <OOV> said to <OOV> made all right at <OOV> to <OOV> . \" \" <OOV> <OOV> herself justice <OOV> you <OOV> am above <OOV> with this as quite a had can . <OOV> to omit . <OOV> as <OOV> the never took his got",
+  "<OOV> him <OOV> . \" <OOV> the latter <OOV> <OOV> . <OOV> it . \" <OOV> <OOV> was all they find house contained the following she paid was <OOV> that it was a problem by running away <OOV> \" answered . \" \" <OOV> you to do <OOV> a scholar and eventually was superior funeral pomp <OOV> like the one exception <OOV> for after <OOV> is all alone <OOV> mother <OOV> <OOV> have heard the <OOV> . <OOV> have every",
+  "had done all alone <OOV> up the words were by the beating the men resort thither <OOV> the it probably knew nothing of the source of high culture <OOV> <OOV> back to one higher had and <OOV> at the front door <OOV> him the reason . \" <OOV> was in <OOV> come out of poor to think <OOV> <OOV> enough . <OOV> here at the <OOV> to bow down him . <OOV> the <OOV> over gave her life <OOV> ."
+ ],
+ "meta": {
+  "distinct1": 0.3017241379310345,
+  "distinct2": 0.5521739130434783,
+  "self_bleu": 0.29549288720584965,
+  "infer_sec_300": 4.860778748989105
+ }
+}

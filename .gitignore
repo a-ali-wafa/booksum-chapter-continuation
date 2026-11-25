@@ -1,0 +1,17 @@
+# Berkas besar dan hasil turunan yang bisa dibangun ulang dari kode
+cache/
+data/corpus/
+data/windows/
+models/
+logs/
+notebooks/
+colab/
+_refs/
+__pycache__/
+*.pyc
+
+# Berkas di folder ini yang bukan bagian proyek TA NLP
+_verifikasi_sumber/
+pbb_pptx/
+_pratinjau_2_1.pdf
+BAB_II_2.1_Kondisi_Wilayah_dan_Geografis_Cina.docx
