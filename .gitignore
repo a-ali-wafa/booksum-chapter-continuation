@@ -4,8 +4,6 @@ data/corpus/
 data/windows/
 models/
 logs/
-notebooks/
-colab/
 _refs/
 __pycache__/
 *.pyc

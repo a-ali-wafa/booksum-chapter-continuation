@@ -65,7 +65,8 @@ logs/                 log eksekusi mentah
 
 Berkas besar (`cache/`, `data/corpus/`, `data/windows/`, `models/`, `logs/`) dikecualikan dari git dan
 dibangun ulang dengan satu perintah; `data/prompts.json` dan `data/stats.json` ikut dilacak karena
-menentukan evaluasi.
+menentukan evaluasi. Checkpoint model (`models/u1_lora*`, ±27 MB) sengaja tidak diunggah ke repo karena
+bisa dibangun ulang lewat Tahap 4; arsipnya disimpan di Drive bersama `results/`.
 
 ## 3. Menjalankan
 
