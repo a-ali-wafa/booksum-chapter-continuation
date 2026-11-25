@@ -42,8 +42,9 @@ sebagai kemenangan di laporan.
 
 ## 3. Cara melanjutkan (paling cepat, dari laptop mana pun)
 
-1. Unduh/akses `colab/TA_NLP_01_data_model.ipynb` (12 berkas `src/*.py` sudah tertanam di dalamnya,
-   byte-identik dengan repo, commit `21e154d`). `Runtime → Change runtime type → T4 GPU`.
+1. Unduh/akses `colab/TA_NLP_01_data_model.ipynb` (13 berkas `src/*.py` tertanam di dalamnya, sudah
+   diverifikasi identik byte-per-byte dengan `src/`; versi kode persisnya dicatat di
+   `results/code_version.json`). `Runtime → Change runtime type → T4 GPU`.
 2. Jalankan sel berurutan. Estimasi: Langkah 1 data ±10 menit, Langkah 2 baseline ±15 menit,
    Langkah 3 B4 ±10 menit, Langkah 4 U1 (T3, 2 epoch) 60–90 menit.
 3. Langkah 5 = putaran kedua, **satu perubahan per percobaan**: (a) konteks 512, (b) rank 16,
@@ -56,6 +57,7 @@ sebagai kemenangan di laporan.
 
 ## 4. Yang tidak berubah walau laptop dimatikan
 
-Repo git (6 commit), korpus dan jendela, checkpoint recurrent, seluruh tabel hasil, log eksekusi
-`results/RUNLOG_LOKAL.md`, dan dua notebook. Tidak ada job terjadwal yang masih hidup; tidak ada proses
-python berjalan saat laptop dimatikan.
+Repo git (tiap perubahan kode tercatat sebagai commit, dan `results/code_version.json` menyimpan
+hash `src/` + versi pustaka untuk tiap putaran pencatatan), korpus dan jendela, checkpoint recurrent,
+seluruh tabel hasil, log eksekusi `results/RUNLOG_LOKAL.md`, dan dua notebook. Tidak ada job terjadwal
+yang masih hidup; tidak ada proses python berjalan saat laptop dimatikan.

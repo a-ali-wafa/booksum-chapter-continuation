@@ -1,7 +1,7 @@
 {
- "recorded_at": "2026-11-25 15:24:36",
- "commit": "c72b784",
- "src_sha256_12": "05a8503ab693",
+ "recorded_at": "2026-11-25 15:44:14",
+ "commit": "b3e646c",
+ "src_sha256_12": "6c801ff66606",
  "device": "cpu",
  "libraries": {
   "python": "3.13.4",
@@ -20,19 +20,21 @@
   "oov_share_test": 0.1092
  },
  "files": {
-  "check_ready.py": "6f7640863b47",
+  "check_ready.py": "637e7eb6c469",
   "code_version.py": "bd43f2668b75",
-  "common.py": "3ee9ce21e0be",
+  "common.py": "4efc6cccc3e5",
+  "cross_check.py": "febc1e4623f4",
   "diag_nw.py": "d22e014daf10",
-  "final_steps.py": "60b46b1a0c03",
-  "gpt2_models.py": "0d978570e6d5",
-  "make_colab.py": "e73b4216e277",
-  "make_comparison.py": "94736173ca2b",
-  "make_report_nb.py": "ac09a32cee63",
+  "final_steps.py": "cea3ddfc1229",
+  "gpt2_models.py": "20b6addbfe92",
+  "inference.py": "ba70e5a1014b",
+  "make_colab.py": "343b8f1d3cf3",
+  "make_comparison.py": "77485368cd50",
+  "make_report_nb.py": "a42f83af7526",
   "measure_nw.py": "19e3a030660c",
   "prepare_data.py": "1c0ce37ac523",
   "train_baselines.py": "ac7c1b31b532",
-  "verdict.py": "a22f24f0d751",
+  "verdict.py": "32709e074d12",
   "watchdog.py": "ca1de43b0fa5"
  }
 }
