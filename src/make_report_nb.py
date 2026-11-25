@@ -43,13 +43,20 @@ try:
 except Exception:
     tver, cuda = "tidak tersedia", False
 
-md("""# 01 — Pipeline Data & Model: Chapter Continuation pada BookSum
+md("""# Pipeline Data & Model — Chapter Continuation pada BookSum
 
-Kelompok 2A (Offering Internasional) · dibuat otomatis oleh `src/make_report_nb.py` pada %s
+Dokumen eksekusi yang dapat dijalankan ulang. Notebook ini dihasilkan oleh `src/make_report_nb.py`
+pada %s dari artefak yang ada di disk, sehingga setiap tabel mencerminkan hasil jalan yang sebenarnya,
+bukan angka yang diketik ulang.
 
-Lingkungan saat dijalankan: %s, Python %s, PyTorch %s, CUDA tersedia: %s.
-Notebook ini merangkum langkah yang **sudah benar-benar dijalankan**; semua tabel dibaca dari
-`data/stats.json`, `results/runs.csv`, dan `results/metrics.csv`. Versi final dijalankan di Colab (GPU T4).
+Lingkungan saat dibuat: %s, Python %s, PyTorch %s, CUDA tersedia: %s.
+
+**Cara membaca notebook ini.** Bagian 1 menjelaskan data dan aturan pembagiannya; Bagian 2 menampilkan
+angka tiap model pada metrik yang sama; Bagian 3 memuat catatan metode yang wajib ikut dikutip supaya
+perbandingan tidak disalahtafsirkan; Bagian 3b memutuskan model utama terhadap enam kriteria; contoh
+keluaran mentah menyusul setelahnya; Bagian 4 menutup dengan langkah yang tersisa. Untuk menjalankan
+ulang dari nol, ikuti `docs/EKSEKUSI.md` — urutan perintahnya identik dengan bagian-bagian di bawah.
+Sumber angka: `data/stats.json`, `results/runs.csv`, `results/metrics.csv`, `results/comparison.csv`.
 """ % (time.strftime("%d %b %Y %H:%M"), platform.platform(), platform.python_version(), tver, cuda))
 
 md("""## 1. Data

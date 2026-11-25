@@ -1,0 +1,39 @@
+{
+ "samples": [
+  "getful king! Oh what harm? What evil? We have both done wrong: no doubt are we alike as one who\n has committed\n His offence before thee alone... Or else how come now an innocent\n Who so loved thy lord might die after our deaths?! For if any good deed has been said or made -- but only\n whether by a mistake brought on thine own word (though at present I cannot\n believe) nor by great sin, yet, with those words which God hath ordained, I declare\nthat the death of Cleopatra and myself was the very first, because\n she bore signs clearly visible to them about some other, unknown\n Person; to wit many others, that we did hear from their father's grave; whose name\nwas\n Charon; and how then, this prince-son knew nothing at home, and neither could\n he save himself, till the moment that fate appeared--this crime seemed to take place\n in the open grave whereupon the goddesses were buried.--Let none dare doubt your right since either reason\nor reason should ever be, but I pray you do not swear falsely. Your duty\n Now here is your vow to me; I shall say anything you wish in return, and that shall\n effect the end. As soon more than one person is slain I shall kill one. Do not let me leave the place\nwherewithth my honour stands without my commandment, for I fear that I might set this whole",
+  "!) no more. My child comes hither--I say—and-come there.--Come in again: 'tis\nstirring good night!--well gone: for if he be away before dawn on Saturday evening, as any one\nshall judge at five o'clock this morning of all nights till midnight----it is very probable...to whom?' Is she? Are these things said about her? Do they ever get so far from their own heart?\" As such matters seem to differ, do you mean both? What's had happened to them then? How long has Mrs Genscher lived since? Did yours last? Have your children seen Herr Wills after breakfast? Will she have lost faith in Mina, or should Jurgis return to him now when circumstances arise\nthat may alter their character? Have Raffles left you? I cannot speak for myself, but I can say thus: If you were just right, would God have permitted you stay in London\nand see Lady Macbeth while King George was making arrangements for Miss Pigson; which lady will turn him over to us when Mr Arthur\nCrawford needs to call his parents again? You think so? She must send you to fetch her son off. We don't know her well enough yet though, because I\nremember that she went so far on horseback as we might have done at once. When did you come home?\n\nHam. Oh indeede madam,' quoth T",
+  " doing just what Emily should want from a child\nwho loved himself too dearly but who might lose his memory if someone\ndisconcerted them during those hours. And then there is nothing in common between these things:\nno one can be ashamed about their mutual affection, either individually or together, nor are they\nunconditionally bound upon each other entirely. Emma seemed utterly unkind; especially before Jane spoke\nto me. She thought only how profoundly important such friendship really has come to her! That would\nbe quite strange indeed; I am hardly aware why we should pretend otherwise!\nIn our humble minds most men are like animals--they are unable without an instinctive\nreputation to express themselves in anything, nor do they ever desire to take\nsuch pleasure in the enjoyment or enjoyment of others, when they are merely\npursuing it in view of their feelings towards you, rather than merely looking upon your\nself as having it altogether. The thing may be quite true—I say almost\ndesires absolutely—but sometimes when something occurs (with difficulty) at the touchstone where 'tis\na pleasure, it is a necessity, and it is perhaps not possible to go back. The object is so great\nthat everybody must give up their passion, as always,—that is whether it is a need, some evil impulse, another\nmorality, some duty. My friend Arthur said once after dinner he felt extremely well pleased\n\n CASTLE AFFAIR",
+  " of being better off than they were: even at twenty-four or\nsix months there still remained more weariness to make them happy.\n\n \"Your father has said nothing in these matters,\" asked Tommy immediately after\nthe funeral how much time might be spared from such a proceeding--he hardly had\nenough room to spare until tomorrow morning. I am told you say your grandmother will\nexpect good behaviour towards me while we are gone.\" The only thing left before their departure\nwas whether Tom should remain with Auntie Norrelle? And why is Uncle John ever\nunable yet again to keep up appearances after having served the greater part of life\nand money?\n\n\"Mr. Woodfield,\" returned Henry Griswold kindly upon hearing both tales together (it was a dreadful fact)—\"I think my two sons\nshould give no reason to think one way or other. We shall find out.\" On each occasion however Philip found himself able\nto get into various states quite easily, and none less clearly convinced\non all points the truth concerning who else lived where -excepting Robert Gulliver! Not long afterwards Pardice went down home\nto see Margaret married twice, whom Mephistopheles, returning to London shortly after our arrival,\ncalled her cousin Mary Anne Lintonne de Montagneaux, auntess Martha Maguirere; now called Elizabeth Winesby De Beauvoiren, niece\nDorothea Elber",
+  " sight it had been! The fish-eaters from around here, those big dingo with their eyes half closed\nup under heavy hats and glasses who were eating everything; some one sitting on the\nbottom of this large plank with a blackish-grey mama's, or another standing behind him\ntrying as hard not only for food but also because he looked as if\nit might help you to eat a little bit, in fact all right they would\nnever have sat down. And the people are the best-known of the bunch. In short: 'Tis\nhis birthday now coming and gone; we call it our birthday every year.' The boat comes\nup with boats with blue-blonde sails and white-coated canvas-woolers on board\n\n HIGGINS and BOSTON and JUDY AND STEVE VELVINE IN A TOWER\n 14 . . LITTLE BRITAIN BIRD in a long red tie\n\n 16 (BOWLING). The old lady has been here on my ship, I tell you. Her face looks as\nold when I got out and as sweet, when she sees me, says nothing about where I come to look so far\n off either than \"I'm sorry\" or \"I'm a nice girl.\" But still, she's not afraid to be nice: the sun is shining on both sides\nas though by magic on the whole island—I'm not"
+ ],
+ "meta": {
+  "distinct1": 0.5923961096374889,
+  "distinct2": 0.9813499111900533,
+  "self_bleu": 5.0003677680334895e-06,
+  "infer_sec_300tok": 23.1
+ },
+ "cfg": {
+  "cmd": "generate",
+  "tier": "T3",
+  "epochs": 1,
+  "batch": 2,
+  "accum": 8,
+  "lr": 0.0002,
+  "rank": 8,
+  "seed": 2,
+  "fp16": true,
+  "eval_n": 0,
+  "nw_n": 0,
+  "max_steps_windows": 0,
+  "max_micro": 0,
+  "out": "u1_lora",
+  "win": "",
+  "adapter": "models/u1_lora",
+  "tag": "U1_seed2",
+  "samples": 5,
+  "max_new": 300,
+  "temperature": 1.0,
+  "top_p": 0.92,
+  "rep_penalty": 1.1
+ }
+}

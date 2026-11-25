@@ -9,7 +9,7 @@ SRC = os.path.join(ROOT, "src")
 FILES = ["common.py", "prepare_data.py", "train_baselines.py", "gpt2_models.py",
          "diag_nw.py", "measure_nw.py", "verdict.py", "check_ready.py",
          "make_comparison.py", "code_version.py", "inference.py", "cross_check.py",
-         "make_report_nb.py"]
+         "make_report_nb.py", "error_analysis.py", "make_rubrik.py"]
 
 cells = []
 
@@ -23,15 +23,24 @@ def code(text):
                   "outputs": [], "source": text})
 
 
-md("""# TA NLP Kelompok 2A — Data & Model (BookSum, Chapter Continuation)
+md("""# Data & Model — Chapter Continuation pada BookSum (jalur GPU)
 
-Notebook ini dihasilkan otomatis dari skrip di folder `src/` proyek, jadi langkah yang dijalankan di Colab
-persis sama dengan yang sudah diuji di laptop.
+Notebook ini adalah jalur eksekusi final di Google Colab. Seluruh skrip Python ditanam di dalamnya dan
+**identik byte-per-byte** dengan folder `src/` di repositori, jadi tidak ada dua versi kode yang bisa
+menghasilkan angka berbeda. Urutan sel mengikuti `docs/EKSEKUSI.md` di repo.
 
-**Sebelum menjalankan:** `Runtime → Change runtime type → T4 GPU`. Disarankan juga mount Drive di sel
-"Simpan checkpoint ke Drive" supaya hasil tidak hilang saat sesi putus.
+**Prasyarat dan pengaturan.** `Runtime → Change runtime type → T4 GPU`. Jalankan sel instalasi lebih
+dulu, lalu sel penulis skrip, kemudian Langkah 1 sampai 7 berurutan. Mount Drive pada Langkah 7 supaya
+checkpoint dan tabel tersimpan permanen; tanpa itu hasil hilang saat sesi putus.
 
-Perkiraan waktu pada T4: data ±10 menit, baseline ±15 menit, B4 ±10 menit, U1 (T3, 2 epoch) ±60-90 menit.
+**Perkiraan waktu pada T4.** Data ±10 menit; baseline B1–B3 ±15 menit; B4 zero-shot ±10 menit; U1
+(T3, 2 epoch) 60–90 menit; tiap iterasi putaran kedua 60–110 menit; uji stabilitas tiga seed ±10 menit.
+
+**Yang dihasilkan.** `data/` (korpus, jendela, `stats.json`, `prompts.json`), `models/` (checkpoint
+recurrent dan adapter LoRA), `results/` (`metrics.csv`, `runs.csv`, `comparison.csv`, `COMPARISON.md`,
+`error_analysis.md`, `stability.csv`, `sampling.csv`, `verdict.json`, `code_version.json`,
+`cross_check.txt`). Sel terakhir Langkah 6 menjalankan pemeriksaan kualitas: `verdict`, `cross_check`,
+dan `check_ready` (26 cek) — tabel laporan hanya boleh mengutip angka setelah ketiganya hijau.
 """)
 
 code("""!pip -q install -U datasets transformers peft accelerate numpy pandas
@@ -104,7 +113,7 @@ code("""%cd /content/ta_nlp
 !python src/gpt2_models.py train --tier T3 --epochs 2 --batch 4 --accum 8 --lr 2e-4 --rank 8 --out u1_lora""")
 
 code("""%cd /content/ta_nlp
-!python src/gpt2_models.py generate --adapter models/u1_lora --tag U1 --samples 5 --max-new 300 --temperature 1.0 --top-p 0.92 --rep-penalty 1.1 --eval-n 1200 --nw-n 300 --batch 4""")
+!python src/gpt2_models.py generate --adapter models/u1_lora --tag U1 --samples 15 --max-new 300 --temperature 1.0 --top-p 0.92 --rep-penalty 1.1 --eval-n 1200 --nw-n 300 --batch 4""")
 
 md("""## Langkah 5 — Putaran kedua (ubah SATU variabel saja)
 Jalankan salah satu, lalu bandingkan `runs.csv`. Jangan menjalankan semuanya sekaligus; tujuan aturan ini
@@ -168,6 +177,8 @@ code("""%cd /content/ta_nlp
 !python src/measure_nw.py --n 300
 !python src/code_version.py
 !python src/make_comparison.py
+!python src/error_analysis.py
+!python src/make_rubrik.py
 !python src/verdict.py --champion U1
 !python src/make_report_nb.py
 !python src/cross_check.py

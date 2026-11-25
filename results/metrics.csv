@@ -14,3 +14,6 @@ B3_GRU,word-level,5.9919,400.17,0.1208,0.3941605839416058,0.7818627450980392,0.1
 B1_trigram_40kata,word-level,,,0.1533,,,,,,"protokol 40 kata, sama dengan B4 (300 prompt)"
 B2_LSTM_40kata,word-level,,,0.04,,,,,,protokol sama dengan B4 (300 prompt)
 B3_GRU_40kata,word-level,,,0.07,,,,,,protokol sama dengan B4 (300 prompt)
+U1_seed1,BPE-GPT2,,,,0.55,0.9705521472392638,3.6828109874657604e-05,,15.6,adapter models/u1_lora; T=1.0 top-p=0.92 seed=1
+U1_seed2,BPE-GPT2,,,,0.5923961096374889,0.9813499111900533,5.0003677680334895e-06,,23.1,adapter models/u1_lora; T=1.0 top-p=0.92 seed=2
+U1_seed3,BPE-GPT2,,,,0.5540765391014975,0.9774436090225563,4.110689671847716e-05,,22.3,adapter models/u1_lora; T=1.0 top-p=0.92 seed=3

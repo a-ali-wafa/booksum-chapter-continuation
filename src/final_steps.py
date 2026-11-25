@@ -55,6 +55,8 @@ def main():
     sh([sys.executable, "-u", "src/inference.py", "--selftest", "--adapter", "models/u1_lora_cpu",
         "--max-new", "40"], "uji muat checkpoint lewat jalur UI")
     sh([sys.executable, "-u", "src/make_comparison.py"], "tabel comparison")
+    sh([sys.executable, "-u", "src/error_analysis.py"], "error analysis")
+    sh([sys.executable, "-u", "src/make_rubrik.py"], "lembar rubrik")
     # urutan penting: verdict ditulis dulu, baru notebook laporan menyertakan tabel keputusannya
     sh([sys.executable, "-u", "src/verdict.py", "--champion", "U1_cpu"], "keputusan juara")
     sh([sys.executable, "-u", "src/make_report_nb.py"], "notebook 01")
