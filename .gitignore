@@ -8,8 +8,39 @@ _refs/
 __pycache__/
 *.pyc
 
+# Catatan internal, proposal awal, dan skrip audit/otomasi lokal (tidak perlu di repo utama)
+Planning_BookSum_TextGeneration_2A.md
+TA_NLP_Proposal_BookSum_TextGeneration_2A.md
+TA_NLP_Rencana_Kelompok2A_O1_BookSum.md
+docs/
+data/stats_colab.json
+results/RUNLOG_LOKAL.md
+results/STATUS_DAN_CARAKELANJUTAN.md
+results/code_version.json
+results/cross_check.txt
+results/verdict.json
+results/rubrik_schema.json
+results/archive_lokal_cpu/
+results/archive_v1/
+results/colab/
+src/watchdog.py
+src/check_ready.py
+src/cross_check.py
+src/code_version.py
+src/verdict.py
+src/final_steps.py
+src/diag_nw.py
+src/make_report_nb.py
+src/make_colab.py
+
 # Berkas di folder ini yang bukan bagian proyek TA NLP
 _verifikasi_sumber/
 pbb_pptx/
 _pratinjau_2_1.pdf
 BAB_II_2.1_Kondisi_Wilayah_dan_Geografis_Cina.docx
+BAB_II_2.1_Kondisi_Wilayah_dan_Geografis_Cina.md
+verifikasi_sitasi_2.1.md
+_buat_docx_2_1.py
+_eda_out.txt
+_eda2_out.txt
+_size.json

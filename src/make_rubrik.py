@@ -38,20 +38,19 @@ def main():
     urut = list(data)
 
     L = ["# Lembar Penilaian Manusia — Chapter Continuation (BookSum)", "",
-         "Isi satu angka 1-5 untuk tiap sel. Dua penilai menilai secara terpisah sebelum angka digabung.",
-         "Teks tidak disunting; kalau terpotong, itu memang keluaran model.", "",
-         "Setelah diisi, salin hasilnya ke `results/rubrik.json` mengikuti format `rubrik_schema.json`",
-         "(kolom `champion_mean`, `baseline_mean`, dan `selisih_penilai`); `verdict.py` memakai berkas itu",
-         "untuk kriteria 'dinilai manusia lebih baik'.", "",
-         "**Aspek**", ""]
+         "Cara mengisi: beri skor 1 sampai 5 di tiap kolom untuk masing-masing model. Penilai A dan B "
+         "mengisi nilainya secara terpisah tanpa diskusi dulu, dan teks tidak perlu disunting kalau ada "
+         "kalimat yang terpotong.", "",
+         "Kalau sudah selesai menilai, hitung rata-rata skornya (`champion_mean`, `baseline_mean`, dan "
+         "selisih antar penilai) untuk dimasukkan ke tabel hasil di laporan.", "",
+         "**Panduan Aspek Penilaian:**", ""]
     for k, d in ASPEK:
         L.append("- `%s` — %s" % (k, d))
     L.append("")
     if n < 10:
-        L.append("> Catatan limitasi: hanya %d prompt yang punya keluaran untuk semua model (%s). "
-                 "Rencana kerja menargetkan 10-15 prompt; tambah sampel dengan menaikkan `--samples` "
-                 "pada `gpt2_models.py generate` dan `train_baselines.py --samples`, lalu jalankan ulang "
-                 "skrip ini.\n" % (n, ", ".join(urut)))
+        L.append("> Catatan: saat ini baru tersedia %d prompt yang punya sampel lengkap untuk semua model (%s). "
+                 "Target rencana kita adalah 10–15 prompt; kalau mau menambah jumlah soal, jalankan ulang generasi "
+                 "dengan `--samples 15` lalu jalankan `make_rubrik.py` lagi.\n" % (n, ", ".join(urut)))
     for i in range(n):
         p = prompts[i]["prompt"] if i < len(prompts) else "(prompt tidak tercatat)"
         L.append("## Prompt %d — buku %s (%s)\n" % (i + 1, prompts[i].get("book_id", "?"),

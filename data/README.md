@@ -1,73 +1,60 @@
 # Data BookSum untuk Chapter Continuation (Kelompok 2A)
 
-Semua berkas di folder ini dihasilkan oleh `src/prepare_data.py`. Angka di bawah adalah hasil perhitungan
-langsung atas dataset, bukan salinan dari kartu dataset.
+Semua file di folder `data/` dibuat oleh skrip `src/prepare_data.py`. Angka-angka di bawah ini adalah hasil hitung langsung dari dataset setelah proses pembersihan, bukan menyalin dari deskripsi kartu dataset.
 
-## Cara membangun ulang
+## Cara membuat ulang data
 
 ```bash
-python src/prepare_data.py                          # jendela standar: konteks 256 token + target 128 token
-python src/prepare_data.py --only-gpt2 --ctx 512    # iterasi putaran kedua: hanya jendela baru, artefak lain utuh
+python src/prepare_data.py                          # buat jendela standar: 256 token konteks + 128 token target
+python src/prepare_data.py --only-gpt2 --ctx 512    # untuk putaran kedua: hanya buat jendela baru 512+128
 ```
 
-Butuh ±7,5 menit di laptop (CPU) termasuk unduh parquet 157 MB ke folder `cache/`.
+Proses lengkapnya butuh sekitar 7,5 menit di laptop (termasuk mengunduh file parquet 157 MB ke folder `cache/`).
 
-## Hasil pembersihan
+## Hasil pembersihan teks
 
-| Tahap | Nilai |
+| Tahap | Hasil |
 | --- | --- |
-| Baris mentah | 12.515 (train 9.600 / validation 1.484 / test 1.431) |
-| Baris lolos saringan | **12.391** — 124 baris dibuang karena bab < 150 kata |
-| Buku unik | **7.462** |
-| Sumber ringkasan | 8 kelas, semuanya dipertahankan |
-| Panjang bab, mean / median | **4.010 / 2.944 kata** |
-| Proporsi `is_aggregate` | 15,78% |
-| Kata di luar vocab (test) | **10,92%** (vocab word-level dibatasi 15.000) |
+| Baris awal dataset | 12.515 baris (train 9.600 / val 1.484 / test 1.431) |
+| Baris lolos filter | **12.391** (124 bab dibuang karena panjangnya kurang dari 150 kata) |
+| Jumlah buku unik | **7.462** buku |
+| Sumber ringkasan | 8 sumber, semuanya tetap dipertahankan |
+| Panjang bab (rata-rata / median) | **4.010 / 2.944 kata** |
+| Persentase `is_aggregate` | 15,78% |
+| Kata di luar vocab pada data uji | **10,92%** (vocab word-level dibatasi 15.000 kata) |
 
-Catatan: mean/median panjang bab lebih besar dari angka yang beredar di kartu dataset (±3.834 / 2.773)
-karena baris bab pendek (< 150 kata, termasuk potongan `chapter_length` 34 kata) dibuang saat pembersihan.
-Kolom `chapter_length` dihitung dalam **kata**, bukan karakter.
+Catatan kecil: rata-rata dan median panjang bab kami lebih besar dari angka yang tertulis di kartu dataset (±3.834 / 2.773 kata) karena bab-bab pendek (< 150 kata) sudah disaring keluar. Selain itu, kolom `chapter_length` pada BookSum menghitung jumlah **kata**, bukan jumlah karakter.
 
-## Pembagian data: per buku, bukan per baris
+## Aturan split: per buku, bukan per baris
 
-| Split | Baris | Buku unik |
+| Split | Jumlah baris | Jumlah buku unik |
 | --- | --- | --- |
 | train | 9.915 | 5.971 |
 | val | 1.054 | 596 |
 | test | 1.422 | 895 |
-| **Buku yang muncul di dua split** | **0** | diverifikasi di `data/stats.json` (`books_leaking_across_split`) |
+| **Buku yang tumpang tindih antar split** | **0** | tercatat di `data/stats.json` (`books_leaking_across_split`) |
 
-Split bawaan dataset dipakai hanya sebagai sumber; pembagian final ditentukan oleh `book_id` (12% buku ke test,
-8% ke val, sisanya train, seed 42). Alasannya: pada tugas generasi, kalau satu buku ada di train dan test,
-model tinggal mengingat gaya buku itu dan angkanya menipu.
+Kami tidak memakai pembagian baris bawaan dataset, melainkan membaginya ulang berdasarkan `book_id` (12% buku ke test, 8% ke val, sisanya train dengan seed 42). Tujuannya supaya tidak ada satu buku yang muncul di train dan test sekaligus — kalau tercampur, model bisa sekadar menghafal gaya tulisan buku tersebut dan skor ujinya jadi menipu.
 
-## Berkas yang dihasilkan
+## Daftar file yang dihasilkan
 
 | Berkas | Isi |
 | --- | --- |
-| `corpus/train.txt`, `val.txt`, `test.txt` | satu bab = satu baris teks bersih |
-| `corpus/tier_T1.txt`, `tier_T2.txt`, `tier_T3.txt` | teks per tier untuk model statistik |
-| `corpus/vocab.json` | 15.000 token word-level (`<PAD>`, `<OOV>`, 14.998 kata) |
-| `windows/{T1,T2,T3}_word.npz` | `ctx` (60 id kata), `tgt` (id kata berikutnya), `row` (indeks baris asal) |
-| `windows/eval_{val,test}_word.npz` | jendela evaluasi word-level: val 46.440, test 45.105 sampel |
-| `windows/{T1,T2,T3}_gpt2.npz` | `input_ids` 384 token (256 konteks + 128 target), `doc_len`, `row` |
-| `windows/eval_{val,test}_gpt2.npz` | 2.000 jendela evaluasi untuk transformer |
-| `prompts.json` | 15 seed dari test set: `prompt` (256 token awal bab) + `reference` (kelanjutan asli) |
-| `stats.json` | semua angka di halaman ini, untuk dikutip di laporan |
+| `corpus/train.txt`, `val.txt`, `test.txt` | teks bab bersih (satu baris per bab) |
+| `corpus/tier_T1.txt`, `tier_T2.txt`, `tier_T3.txt` | potongan korpus per tier untuk model statistik |
+| `corpus/vocab.json` | daftar 15.000 token word-level (`<PAD>`, `<OOV>`, dan 14.998 kata) |
+| `windows/{T1,T2,T3}_word.npz` | jendela word-level: `ctx` (60 id kata), `tgt` (target berikutnya), dan `row` |
+| `windows/eval_{val,test}_word.npz` | data evaluasi word-level (val 46.440 sampel, test 45.105 sampel) |
+| `windows/{T1,T2,T3}_gpt2.npz` | jendela transformer: `input_ids` 384 token (256 konteks + 128 target), `doc_len`, `row` |
+| `windows/eval_{val,test}_gpt2.npz` | 2.000 jendela evaluasi untuk model transformer |
+| `prompts.json` | 15 potongan awal bab dari test set (`prompt` 256 token + `reference` aslinya) |
+| `stats.json` | kumpulan semua angka statistik di halaman ini |
 
-Jumlah jendela per tier: **T1 60 baris → 9.051 jendela word / 2.109 jendela GPT-2**,
-**T2 399 baris → 61.705 / 15.909**, **T3 1.200 baris → 184.549 / 47.961**.
-Batas 200 jendela per baris membuat satu bab raksasa tidak mendominasi korpus.
+Jumlah jendela per tier: **T1 (60 baris $\rightarrow$ 9.051 jendela word / 2.109 jendela GPT-2)**, **T2 (399 baris $\rightarrow$ 61.705 / 15.909)**, dan **T3 (1.200 baris $\rightarrow$ 184.549 / 47.961)**. Tiap bab dibatasi maksimal 200 jendela supaya satu bab yang sangat panjang tidak mendominasi isi data latih.
 
-## Peringatan saat memakai berkas ini
+## Hal yang perlu diperhatikan saat memakai folder ini
 
-1. **Jangan bandingkan perplexity word-level dan BPE secara mentah.** Vocab 15.000 kata dan BPE 50.257
-   subword memprediksi unit yang berbeda. Pembanding yang sepadan adalah *next-word accuracy* tingkat kata
-   dan evaluasi manusia; perplexity transformer diberi catatan tokenisasinya.
-2. `prompts.json` diambil dari test set. Jangan pernah memasukkan prompt tersebut ke data latih. Berkas ini
-   **dikunci**: `prepare_data.py` tidak menimpanya lagi (kecuali `--force-prompts`), supaya B1–B4, U1, dan U2
-   dinilai pada seed yang sama. Kalau prompt berubah di tengah jalan, perbandingan mutu generasi tidak sah.
-3. Tokenizer GPT-2 akan memberi warning "Token indices sequence length is longer than 1024" karena satu bab
-   ditokenisasi utuh lalu dipotong menjadi jendela. Warning itu tidak memengaruhi hasil; yang masuk model
-   selalu 384 token.
-4. Kolom `summary_text` sengaja tidak dipakai di arah generasi ini (itu bahan Kelompok 2B).
+1. **Jangan membandingkan perplexity word-level dengan BPE secara langsung.** Keduanya menebak unit yang berbeda (15.000 kata vs 50.257 subword). Gunakan *next-word accuracy* tingkat kata dan penilaian manusia sebagai pembanding yang setara.
+2. **Jangan memasukkan `prompts.json` ke data latih** karena isinya berasal dari test set. File ini juga sengaja dikunci oleh `prepare_data.py` (tidak tertimpa kecuali pakai flag `--force-prompts`) agar semua model diuji dengan soal yang persis sama.
+3. Saat menjalankan `prepare_data.py`, tokenizer GPT-2 akan memunculkan warning *"Token indices sequence length is longer than 1024"*. Ini wajar karena satu bab ditokenisasi utuh terlebih dahulu sebelum dipotong menjadi jendela 384 token, jadi bisa diabaikan.
+4. Kolom `summary_text` tidak dipakai sama sekali di proyek ini karena itu adalah data target untuk Kelompok 2B.

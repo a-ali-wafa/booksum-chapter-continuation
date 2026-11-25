@@ -47,9 +47,9 @@ COLS = ["model", "tokenization", "test_loss", "perplexity", "next_word_acc",
 out = m[COLS].copy()
 out.to_csv(os.path.join(RESULTS, "comparison.csv"), index=False)
 
-lines = ["# Tabel Perbandingan Model — Chapter Continuation (BookSum)\n",
-         "Dibuat otomatis oleh `src/make_comparison.py` dari `results/metrics.csv` "
-         "(baris terakhir tiap model = percobaan terbaru).\n",
+lines = ["# Perbandingan Model — Chapter Continuation (BookSum)\n",
+         "Tabel ini dibuat otomatis oleh `src/make_comparison.py` dari `results/metrics.csv` "
+         "(mengambil hasil percobaan terbaru untuk tiap model).\n",
          "| Model | Tokenisasi | Test loss | Perplexity | Next-word acc | Distinct-1 | Distinct-2 | Self-BLEU | Latih (s) | Inferensi 300 token (s) |",
          "| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |"]
 for _, row in out.iterrows():
@@ -65,23 +65,23 @@ for _, row in out.iterrows():
     lines.append("| **%s** | %s |" % (row["model"], " | ".join(cells)))
 
 lines += ["",
-          "Catatan yang wajib ikut dikutip di laporan:",
-          "1. Perplexity word-level (vocab %s kata) dan perplexity BPE GPT-2 (50.257 subword) **tidak "
-          "sebanding langsung** karena unit yang diprediksi berbeda. Pembanding yang sepadan adalah "
-          "next-word accuracy tingkat kata dan penilaian manusia." % st["vocab_size"],
-          "2. Kata di luar vocab pada data uji: **%.1f%%**. Ini menjelaskan sebagian besar selisih mutu "
-          "model recurrent terhadap model BPE." % (100 * st["oov_share_test"]),
-          "3. Data dipecah **per `book_id`** dengan nol buku lintas split (train %s / val %s / test %s baris)."
+          "Hal yang perlu diperhatikan saat membaca angka di atas:",
+          "1. Perplexity word-level (vocab %s kata) dan perplexity BPE GPT-2 (50.257 subword) **tidak bisa dibandingkan langsung** "
+          "karena ukuran unit prediksinya berbeda. Pembanding yang adil antar model adalah *next-word accuracy* tingkat kata "
+          "dan penilaian manusia." % st["vocab_size"],
+          "2. Pada data uji terdapat **%.1f%%** kata di luar vocab (OOV), yang menjelaskan kenapa skor model recurrent "
+          "tertinggal dari model berbasis BPE." % (100 * st["oov_share_test"]),
+          "3. Pembagian data dilakukan **per `book_id`** sehingga nol buku yang tumpang tindih antar split "
+          "(train %s / val %s / test %s baris)."
           % (st["rows_per_split"]["train"], st["rows_per_split"]["val"], st["rows_per_split"]["test"]),
-          "4. Self-BLEU rendah berarti keluaran antar-run bervariasi; distinct-1/2 tinggi berarti kosakata "
-          "kaya. Dua metrik ini tidak mengukur kebenaran isi, hanya ragam dan pengulangan.",
-          "5. Kolom next-word accuracy diambil dari `measure_nw.py` untuk B1–B3, yaitu protokol 40 kata "
-          "yang sama seperti B4/U1, sehingga satu kolom sebanding lintas tokenisasi. Sebaran tiga seed ada "
-          "di `results/stability.csv` dan grid decoding di `results/sampling.csv`; keduanya bukan model "
-          "baru sehingga sengaja tidak masuk tabel utama.",
+          "4. Nilai Self-BLEU yang rendah menandakan kalimat antar sampel bervariasi, sedangkan distinct-1/2 yang tinggi "
+          "menunjukkan pilihan katanya beragam (kedua angka ini mengukur ragam kata, bukan kelogisan cerita).",
+          "5. Kolom *next-word accuracy* untuk B1–B3 dihitung ulang lewat `measure_nw.py` memakai protokol 40 kata yang sama "
+          "dengan B4 dan U1 supaya setara. Hasil uji 3 seed tersimpan di `results/stability.csv` dan variasi decoding di "
+          "`results/sampling.csv` (dipisah supaya tabel utama tetap ringkas).",
           ""]
 
-lines.append("## Contoh keluaran mentah\n")
+lines.append("## Contoh hasil generasi teks\n")
 for f in sorted(glob.glob(os.path.join(RESULTS, "samples_*.json"))):
     tag = os.path.basename(f).replace("samples_", "").replace(".json", "")
     d = json.load(open(f, encoding="utf-8"))

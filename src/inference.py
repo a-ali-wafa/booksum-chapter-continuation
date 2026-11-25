@@ -60,8 +60,14 @@ def load_model(adapter="", merge=False):
 
 
 def _trim_to_context(tok, prompt, max_ctx=1024):
+    """Potong prompt ke maksimum max_ctx subword dan kembalikan sebagai tensor (1, L).
+
+    Tokenizer fast tidak menerima daftar id sebagai masukan, jadi id hasil tokenisasi
+    dibungkus langsung ke tensor, bukan dimintakan tokenisasi ulang.
+    """
+    import torch
     ids = tok(prompt, add_special_tokens=False)["input_ids"][:max_ctx]
-    return tok(ids, return_tensors="pt").input_ids
+    return torch.tensor([ids], dtype=torch.long)
 
 
 def generate(model, tok, prompt, max_new=200, temperature=1.0, top_p=0.92,

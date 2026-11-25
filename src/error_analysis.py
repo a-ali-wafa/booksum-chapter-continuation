@@ -79,16 +79,18 @@ def main():
     rows.sort(key=lambda x: (-x[2]["skor_buruk"], x[2]["loop12"]))
     buruk, baik = rows[:5], [r for r in reversed(rows) if r[2]["skor_buruk"] == 0][:5]
 
-    L = ["# Error Analysis — Keluaran Model Utama (Chapter Continuation, BookSum)", "",
-         "Semua kutipan adalah teks mentah hasil generasi, tidak disunting. Skor buruk = jumlah kategori",
-         "kegagalan yang terdeteksi heuristik berikut: loop frasa (12-gram identik muncul >= 3 kali),",
-         "topik bergeser (kata isi >4 huruf yang masih muncul di prompt < %.4f, yaitu 0,4 x median %.4f"
+    L = ["# Analisis Kesalahan (Error Analysis) — Model Utama U1", "",
+         "Semua kutipan di bawah ini adalah hasil generasi mentah dari model tanpa disunting.",
+         "Setiap sampel dicek memakai 6 kategori kesalahan berikut:",
+         "- **Loop frasa:** ada 12 kata berurutan yang diulang persis >= 3 kali.",
+         "- **Topik bergeser:** proporsi kata isi (>4 huruf) yang nyambung dengan prompt kurang dari %.4f "
+         "(ambang relatif 0,4 × median %.4f, karena lanjutan cerita wajar memunculkan kosakata baru)."
          % (ambang, median),
-         "seluruh sampel — ambangnya relatif karena kelanjutan yang sah memang membawa kata baru),",
-         "tokoh hilang (nama diri di prompt tidak muncul lagi), menjelaskan cerita (frasa meta),",
-         "kalimat terputus (tidak berakhir tanda baca), dan artefak decoding (spasi ganda, token sangat",
-         "panjang, atau sisa subword).", ""]
-    for judul, isi in (("Lima terburuk", buruk), ("Lima terbaik (tanpa kategori kegagalan)", baik)):
+         "- **Tokoh hilang/berubah:** nama tokoh dari prompt tidak muncul lagi di kelanjutan.",
+         "- **Menjelaskan cerita:** model malah membuat ringkasan/komentar meta alih-alih melanjutkan cerita.",
+         "- **Kalimat terputus:** teks berhenti tanpa tanda baca penutup kalimat.",
+         "- **Artefak decoding:** muncul spasi ganda berlebih, kata super panjang, atau sisa subword.", ""]
+    for judul, isi in (("5 Hasil Terburuk", buruk), ("5 Hasil Terbaik (Bersih dari Kegagalan Menonjol)", baik)):
         L.append("## %s\n" % judul)
         if not isi:
             L.append("_Tidak ada sampel yang memenuhi._\n")
@@ -104,9 +106,9 @@ def main():
           "| Kategori | Jumlah sampel |", "| --- | --- |"]
     for k, v in sorted(ringkas.items(), key=lambda x: -x[1]):
         L.append("| %s | %d |" % (k, v))
-    L += ["", "Catatan untuk laporan: Self-BLEU antar sampel dari prompt yang sama mengukur hal berbeda dari",
-          "tabel ini — yang pertama mengukur keragaman antar-run, yang kedua mengukur kegagalan di dalam",
-          "satu run. Keduanya dipakai bersama supaya klaim 'tidak mengulang' punya dua sumber bukti.", ""]
+    L += ["", "Catatan: skor Self-BLEU di tabel perbandingan mengukur variasi antar sampel yang berbeda, "
+          "sedangkan tabel rekap di atas mengecek kegagalan di dalam satu teks keluaran. Keduanya saling "
+          "melengkapi saat menjelaskan kualitas model di laporan.", ""]
     out = os.path.join(RESULTS, "error_analysis.md")
     open(out, "w", encoding="utf-8").write("\n".join(L))
     print("error_analysis.md ditulis | sampel dinilai:", len(rows), "| kategori:", ringkas)
