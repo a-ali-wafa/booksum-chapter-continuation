@@ -17,6 +17,31 @@ m["urutan"] = m["model"].map(lambda x: order.get(x, 9))
 # kalau sebuah model dijalankan lebih dari sekali, ambil percobaan terakhir
 m = m.drop_duplicates(subset=["model"], keep="last").sort_values("urutan")
 
+# Baris `_40kata` hasil measure_nw.py adalah angka next-word accuracy dengan protokol yang sama
+# seperti B4/U1. Ambil angka itu untuk baris modelnya, lalu buang barisnya: satu baris per model,
+# dan kolom akurasi benar-benar sebanding antar tokenisasi.
+extra = m[m["model"].str.endswith("_40kata")].copy()
+if len(extra):
+    m = m[~m["model"].str.endswith("_40kata")]
+    for _, row in extra.iterrows():
+        b = row["model"][:-len("_40kata")]
+        if (m["model"] == b).any():
+            m.loc[m["model"] == b, "next_word_acc"] = row["next_word_acc"]
+
+# Baris stabilitas (tiga seed) dan grid sampling bukan model baru: pisahkan ke tabel sendiri
+# supaya tabel utama tetap satu baris per model, tapi sebarannya tetap ada untuk dikutip laporan.
+stab = m[m["model"].str.contains("_seed", regex=False)].copy()
+samp = m[m["model"].str.contains(r"_T\d+_P\d+")].copy()
+m = m[~m.index.isin(stab.index) & ~m.index.isin(samp.index)]
+for name, frame in (("stability.csv", stab), ("sampling.csv", samp)):
+    if len(frame):
+        frame.to_csv(os.path.join(RESULTS, name), index=False)
+        for c in ("distinct1", "distinct2", "self_bleu"):
+            v = pd.to_numeric(frame[c], errors="coerce").dropna()
+            if len(v) > 1:
+                print("%s %s: %.3f - %.3f (selisih %.3f)" %
+                      (name.replace(".csv", ""), c, v.min(), v.max(), v.max() - v.min()))
+
 COLS = ["model", "tokenization", "test_loss", "perplexity", "next_word_acc",
         "distinct1", "distinct2", "self_bleu", "train_sec", "infer_sec_300tok"]
 out = m[COLS].copy()
@@ -50,6 +75,10 @@ lines += ["",
           % (st["rows_per_split"]["train"], st["rows_per_split"]["val"], st["rows_per_split"]["test"]),
           "4. Self-BLEU rendah berarti keluaran antar-run bervariasi; distinct-1/2 tinggi berarti kosakata "
           "kaya. Dua metrik ini tidak mengukur kebenaran isi, hanya ragam dan pengulangan.",
+          "5. Kolom next-word accuracy diambil dari `measure_nw.py` untuk B1–B3, yaitu protokol 40 kata "
+          "yang sama seperti B4/U1, sehingga satu kolom sebanding lintas tokenisasi. Sebaran tiga seed ada "
+          "di `results/stability.csv` dan grid decoding di `results/sampling.csv`; keduanya bukan model "
+          "baru sehingga sengaja tidak masuk tabel utama.",
           ""]
 
 lines.append("## Contoh keluaran mentah\n")

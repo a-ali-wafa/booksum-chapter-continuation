@@ -139,6 +139,24 @@ for temp, topp in [(0.7, 0.90), (1.0, 0.92), (1.2, 0.95)]:
            "--top-p", str(topp), "--eval-n", "0", "--nw-n", "0", "--batch", "4"]
     print("==", tag); subprocess.run(cmd, check=True, cwd="/content/ta_nlp")""")
 
+md("""### Uji stabilitas tiga seed (kriteria "stabil" di Bagian 4)
+Mutu model utama tidak boleh bergantung satu contoh terbaik. Generate ulang dengan tiga seed pada adapter
+yang sama, lalu lihat sebarannya: kalau distinct-1 dan self-BLEU bergerak dalam rentang sempit, klaim
+"stabil" punya angka. Ini murah (tanpa training ulang) jadi wajib dijalankan.""")
+
+code("""%cd /content/ta_nlp
+import subprocess, pandas as pd
+for seed in (1, 2, 3):
+    subprocess.run(["python", "src/gpt2_models.py", "generate", "--adapter", "models/u1_lora",
+                    "--tag", "U1_seed%d" % seed, "--samples", "5", "--max-new", "300",
+                    "--seed", str(seed), "--eval-n", "0", "--nw-n", "0", "--batch", "4"], check=True)
+m = pd.read_csv("results/metrics.csv")
+s = m[m["model"].str.startswith("U1_seed")][["model", "distinct1", "distinct2", "self_bleu", "infer_sec_300tok"]]
+print(s.to_string(index=False))
+for c in ("distinct1", "distinct2", "self_bleu"):
+    v = pd.to_numeric(s[c], errors="coerce").dropna()
+    print("%s: rentang %.3f - %.3f (selisih %.3f)" % (c, v.min(), v.max(), v.max() - v.min()))""")
+
 md("""## Langkah 6 — Samakan protokol, putuskan juara, lalu arsip
 
 `measure_nw.py` menghitung ulang next-word accuracy B1-B3 memakai protokol 40 kata yang sama seperti B4/U1,

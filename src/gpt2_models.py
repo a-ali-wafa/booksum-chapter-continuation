@@ -96,6 +96,7 @@ def next_word_acc(model, tok, n=200, ctx_words=40):
 
 def generation(model, tok, args, tag):
     dev = next(model.parameters()).device
+    set_seed(args.seed)          # tanpa ini, flag --seed tidak berpengaruh pada generasi
     pr = json.load(open(PROMPTS, encoding="utf-8"))[: args.samples] if os.path.exists(PROMPTS) else []
     if not pr:
         pr = [{"prompt": l.strip().split(" ")[:120] and " ".join(l.split()[:120])}
@@ -245,7 +246,8 @@ def cmd_generate(args):
                next_word_acc=round(nw, 4) if nw is not None else "",
                distinct1=meta["distinct1"], distinct2=meta["distinct2"], self_bleu=meta["self_bleu"],
                infer_sec_300tok=meta["infer_sec_300tok"],
-               note="adapter %s; T=%s top-p=%s" % (args.adapter, args.temperature, args.top_p))
+               note="adapter %s; T=%s top-p=%s seed=%s" % (args.adapter, args.temperature,
+                                                          args.top_p, args.seed))
     print(args.tag, "ppl", None if pplv is None else round(pplv, 2), "| nw", nw, "| meta", meta)
 
 
