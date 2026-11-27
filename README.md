@@ -19,9 +19,10 @@ src/
   error_analysis.py   mengambil 5 keluaran terbaik dan 5 terburuk beserta kategori kesalahannya
   make_rubrik.py      membuat lembar penilaian manusia (5 aspek × 2 penilai) di results/rubrik.md
   inference.py        fungsi pemuatan model checkpoint untuk dipakai di antarmuka/UI
+app/
+  ui.py               antarmuka web Streamlit (default memuat model utama U1)
 data/                 daftar prompt evaluasi (prompts.json), statistik dataset (stats.json), dan data/README.md
-results/              tabel hasil CSV, sampel teks keluaran model, analisis error, dan lembar rubrik
-notebooks/            01_pipeline_and_model.ipynb — ringkasan alur data sampai hasil evaluasi
+results/              tabel hasil perbandingan, analisis error, dan lembar rubrik penilaian
 colab/                TA_NLP_01_data_model.ipynb — notebook eksekusi di Google Colab (T4 GPU)
 _eda.py, _eda2.py     skrip eksplorasi statistik awal dataset BookSum
 ```
@@ -51,7 +52,8 @@ Model utama kami (**U1 = GPT-2 small + LoRA rank 8**) dilatih 2 epoch pada data 
 * **U1 mengalahkan GPT-2 zero-shot (B4):** Perplexity BPE turun dari 56,15 ke 34,17 (turun ~39%), dan akurasi kata berikutnya naik dari 0,2986 menjadi 0,3125 pada data uji yang sama.
 * **Kenapa tetap pilih U1 rank 8 (bukan rank 16 atau konteks 512)?**  
   Varian **rank 16** memang punya *validation loss* paling rendah (3,4128), tapi akurasinya tidak naik (mentok di 0,2986). Sementara **konteks 512** akurasinya paling tinggi (0,3579), tapi saat disuruh menulis cerita panjang, dua dari lima sampelnya berhenti terlalu cepat di bawah 200 kata (162 dan 63 kata). Jadi **U1 rank 8** dipilih karena paling seimbang dan konsisten menulis lanjutan cerita yang panjang.
-* **Efek jumlah data ke baseline recurrent:** waktu B2/B3 kami pindah dari tier T1 (9.051 jendela) ke T2 (61.705 jendela), perplexity word-level turun tajam (473 → 177 dan 400 → 157) dan akurasi 40 kata naik dari 0,040/0,070 jadi 0,163/0,140 — LSTM akhirnya melewati trigram (0,153). Jadi temuan awal "LSTM/GRU kalah dari trigram" itu bukan soal arsitektur, tapi kekurangan bahan latihan.* **Uji stabilitas 3 seed:** Ketika U1 rank 8 dijalankan dengan 3 seed berbeda (`results/stability.csv`), nilai `distinct-1` berada di rentang 0,550–0,592 (selisih hanya 0,042) dan `self-BLEU` mendekati nol, yang menunjukkan hasilnya cukup stabil.
+* **Efek jumlah data ke baseline recurrent:** waktu B2/B3 kami pindah dari tier T1 (9.051 jendela) ke T2 (61.705 jendela), perplexity word-level turun tajam (473 → 177 dan 400 → 157) dan akurasi 40 kata naik dari 0,040/0,070 jadi 0,163/0,140 — LSTM akhirnya melewati trigram (0,153). Jadi temuan awal "LSTM/GRU kalah dari trigram" itu bukan soal arsitektur, tapi kekurangan bahan latihan.
+* **Uji stabilitas 3 seed:** Ketika U1 rank 8 dijalankan dengan 3 seed berbeda (`results/stability.csv`), nilai `distinct-1` berada di rentang 0,550–0,592 (selisih hanya 0,042) dan `self-BLEU` mendekati nol, yang menunjukkan hasilnya cukup stabil.
 
 ---
 
@@ -61,7 +63,7 @@ Model utama kami (**U1 = GPT-2 small + LoRA rank 8**) dilatih 2 epoch pada data 
 Penyiapan data, training baseline (Trigram, LSTM, GRU), dan evaluasi teks bisa dijalankan di laptop biasa dengan Python 3.10+:
 
 ```bash
-pip install torch transformers peft datasets numpy pandas
+pip install -r requirements.txt
 
 # 1. Unduh BookSum, bersihkan, split per buku, dan buat jendela data (±8 menit)
 python src/prepare_data.py
@@ -78,7 +80,14 @@ python src/error_analysis.py
 python src/make_rubrik.py
 ```
 
-### 2. Training model utama di Google Colab (GPU)
+### 2. Menjalankan Web UI Demo (Streamlit)
+Antarmuka web satu halaman tersedia di `app/ui.py` untuk mencoba langsung kelanjutan cerita memakai model terbaik (`models/u1_lora`), lengkap dengan pengaturan *temperature*, *top-p*, panjang token, output mengalir token demi token, dan sakelar pembanding terhadap model baseline (GPT-2 Zero-Shot, LSTM, atau GRU):
+
+```bash
+streamlit run app/ui.py
+```
+
+### 3. Training model utama di Google Colab (GPU)
 Training GPT-2 + LoRA di CPU laptop terlalu lambat (~160 menit per epoch), jadi training penuh dikerjakan di Google Colab:
 
 1. Buka `colab/TA_NLP_01_data_model.ipynb` di Google Colab, lalu pilih `Runtime → Change runtime type → T4 GPU`.
