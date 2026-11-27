@@ -1,0 +1,6 @@
+[14:55:56] penjaga aktif; ambang ETA 45 menit
+[15:02:24] tahap LoRA terlihat; tunggu heartbeat
+[15:07:04] ETA terakhir LoRA = 160 menit
+[15:07:04] ETA terlalu panjang -> batasi dengan --max-micro 700
+[15:07:05] proses latihan dihentikan: [5844, 9720, 13796, 18208]
+[15:07:08] jalankan: U1 LoRA berbatas (700 micro-batch)

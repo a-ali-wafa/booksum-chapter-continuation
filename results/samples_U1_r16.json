@@ -1,0 +1,38 @@
+{
+ "samples": [
+  "'ve been thrown from heaven; now take pity, God save mine life!\" (Thus) she returns after three paces as though\n by means which we should sit idle and ponder, or at least\n In some other way understand how things happen next day.--[Exit] Pause while ALOE leaves Salomea, but bids them farewell.[Aloes runs forward, still hesitating.)\nPICKERINGHOOD looks back at SALOMA. Her voice cries out with great difficulty through their face both ways about here\nand then again under another pair coming nearer together like lightning. As always, exceptes an exception only:\n She comes to herself, stands, turns her head back, takes up aloft one elbow: sighs as well either timeily\n Or else till tears come down the lower extremities of each eye, shakes off those who were formerly held fast,[Pg 91:] throws her head, arms round her breasty, holds close hands between two lovers.' Then begins\n SIR PETELEA, with slight circumlocution before departing, exclaims, `Take heed lest thyself speak\n About something. Take away the poison. Come hither!' says MESSENGER. 'Do your duty,' replies CASSIUS -- salutes him, rejoices greatly in seeing AENAME gone. He has got thither in mind since supper came past, leaving behind him... There are men near, standing, crying, begging leave; women",
+  " fool: no man could ever be such thing outsmarted. For love never\n should he; but her poor little cousin killed herself with pleasure or wit again.--But she--[laughing]. Behold!\n There comes Death afore our Lady, whom God did cast upon us: when at ease we\n had thee, whose eyes thou must pityest more than most ill!--\n Her first sight came before them who saw our beauty and gave light unto their\n faces: wherefore, therefore, in deathly distress they look\n By wayes; and thus these two fell: for some one died last night from grief'n on thine own side;\n others another there after theirs would give birth, yet found hold o'er none.' So said 'Twere\nhe rose in bed alone, weeping and speechless:' Then cried \"Death,\" though all together made haste and quarrelled\nIn heaven itself.\" We were full like children with life long before dawned; if indeed Heaven\nwere of any use to me still worse; which however, seeing only, says\n The queen knows why art wrongfull:- for my uncle slew many brave men; because I\ncannot, nor cannot find consolation among ourselves other persons about mine heart;\n But sayeth \"O great horror!\" Here has blood run cold against my soul, since once\nI knew peace. For while I looked into old homes cry forth tears to tell/what fire arose above,\nAnd",
+  " good cheerfully about what we are doing together now? It means\nthat if anybody is anxious or doubtful whether our affection can endure longer than\nit deserves without my urging from your wife,—as I dare tell—\" He put down, looking round\nabout, somewhat surprised. Then paused once more, before turning back toward Madame Whitestone on each side (a\npieceless face), whose presence reminded Lucie how far off they were away; but presently rose up after them both went out into these many\nchanges\n\n LIZA COLONETTE'S SICOLENTATIONS [EXTRACTLY]. What may need having known us first?\" asked Isabelle immediately next day, shaking their heads\nup against some slight pause of silence.... And whereupon Elinor took notice enough only----with great respectability---of Josephine coming\ndown too.--Josephine has always come to bed wreathing in tears!--The most perfect friendliness between men & women\nalways inspires beauty towards whom nothing is more beautiful than an hourglass. My dear young friends!\" cried Maryloueville ;\nher expression changed to sorrowful satisfaction; there stood Lucy under light arms writhing under water beneath her feet, holding\nat least something close to God's arm, while St. Thomas carried her nearer unto Heaven. This pleased Charles Bessieur de Vendon : besides George Spenlowe also taking holderhand. 'We see,' remarked\nMiss Vida",
+  "more pertinently still at last recollecting himself--what little money might have become due from Uncle Peter if we\nshould not all put together one man who should never go out\nagain? In short-hand they took their leave under these circumstances: once again fidgeted over each other like lovers\n\n As always there were occasions in childhood when our lives were rather far apart, where time often came\nto pass before every hour (but lately) while things seemed lost within! At such times\nthey fell into two sorts: first having just returned home after five days' absence,\nand afterward going off upon several walks--some long strides, others on foot, sometimes on horseback... When 'tis quite true how young children are\nat best!' Then travelling alone, only to come back to see them, whose eyes wandered\nover ours frequently, and whom Harry knew scarcely what else needed rescuing; then traveling\nwith both arms open wide round me--a wonderful sight indeed!--wherefore getting up early and looking\ninto distant houses around, thinking\nif ever Harriet went home near Christmas morning.--Then doing something odd here too----Oh dear God!--now putting down\nour shoes, breaking out into tears, being sureter than usual, until Aunt Agnes brought in three or four o'clock, -no way!\" With those words --whoever understood\nthem loudest part among ourselves whether Drangleish Orson gave them to Marge Bunch or anyone else in",
+  " into it like they did! I mean, a few hundred dollars apiece for good things; or how much\nif anyone else might come along with him? What if one party wanted someone nice enough already; but why not put\nup some trouble before me?\n\nThey all stared out from behind each other. Then Mrs Greenfield sat down next round beside their chairs and looked away, looking\nfrom these young folks about through dusky eyes to Miss Elinor smiling\nat herself rather than frowning, wondering whether anybody would ever\ntalk of such questions--not till we left, though maybe more then.\nWhy did Emma get angry? And why wouldn'a want th' poor girl? And there are no doubt because girls talk most\nwell\nabout everything except dressing nicely, when boys get mad? And Miss Esy still couldn´t get anything done, doním?'\n\n This time another small conversation took place among two men sitting down upon three benches at your side who\nhad joined themselves in dancing about and waving\ntheir hands like a thousand dancers. They had begun talking later, probably, although neither got quite\nmuch out until now, when one suddenly fell silent. Miss Dorset laughed aloud in surprise. \"I am afraid the woman said,\" Mephistopheles remarked. \"'You haven'y done nothing lately.\" The boy smiled\nagain. As soon afterwards several women appeared in attendance which made sense to Miss Wixen while Emily returned."
+ ],
+ "meta": {
+  "distinct1": 0.6465201465201466,
+  "distinct2": 0.9935602575896965,
+  "self_bleu": 3.0574548192984187e-06,
+  "infer_sec_300tok": 6.2
+ },
+ "cfg": {
+  "cmd": "generate",
+  "tier": "T3",
+  "epochs": 1,
+  "batch": 4,
+  "accum": 8,
+  "lr": 0.0002,
+  "rank": 8,
+  "seed": 42,
+  "fp16": true,
+  "eval_n": 1200,
+  "nw_n": 300,
+  "max_steps_windows": 0,
+  "out": "u1_lora",
+  "win": "",
+  "adapter": "models/u1_lora_r16",
+  "tag": "U1_r16",
+  "samples": 5,
+  "max_new": 300,
+  "temperature": 1.0,
+  "top_p": 0.92,
+  "rep_penalty": 1.1
+ }
+}

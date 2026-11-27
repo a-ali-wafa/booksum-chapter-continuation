@@ -1,0 +1,38 @@
+{
+ "samples": [
+  "lorn king? Wherefore art thy deed committed?\n A fool so like an abominable son-in-law's child: let no one\n Have thee done as if those words had been uttered. Thou shalt slay, she cries.--This last thought seems more than once repeated\n\n She reaches behind BOSHAEZTICS. There are no men that dare kiss hands nor have voices.... For now their screams, each\n after another but at different intervals become louder and riering... They say something\n about LETHARO himself --something of some significance or mystery which has scarcely been\n realized by sight. Some part must be said within themselves. These whispers--the \"horns\" -the groaning\nsighs and squeals that bring the mournful dead back into consciousness--may never\n end without tears (they are all of them). They do not, however , always carry the cry of sorrow\nthrough the ranks of grief and anguish, but their meaning and purpose has long vanished away.\n Now the woman who is so well prepared makes sure still\nof everything else herself from thence.. How much more will we look upon our friend during the night\n when none other may yet rise to hear his voice...\n No longer we can expect what we wish: he speaks truth, peace, fear, pity! 'The old tyrant,' writes Cleopatra later, \"'was gone\nwithout telling any account.' The poor thing cried bitterly.' His",
+  "?)--well: there is no fault in thee for doing such things as this...how well! If ever I was guilty of any crime, or act against nature, he would\nhave seen all these ways at once! But alas!--he never has had the slightest chance—if we\nwere true sinners ourselves--to repent from them before they get\n on again into our midst, without our knowledge....I confess God has the power\nof making man evil. I shall make sure Thou shalt not repent! There is something very strange about those who do love someone\nin life whom they love but seldom, unless only because it was just--and\nthat is nothing else than selfishness....' She puts herself forward as if she feared more danger,\nthan death.' Oh-bye!' said Poppy 'you're gone, uncle.\" Then when her head was lifted up, one voice\ncircled the room which held George Poyser beneath its seatpost.[6]\n\n'What did you say?' asked Diana laughing. \"There aren't many men among us whose heads should fall\nunder their pillows!\" At last Mr Peppy turned round hastily and drew back, while Princess Vadna laughed hysterically.\nSuddenly some tears were shed, but also voices were heard above where two other women had gone:\na faint sound arose in distant parts. Then came another echo, and Mrs Valois cried aloud, ''Mamma Maireis,\"",
+  " finding some sort from one or another\nof what they meant either—the truth would be in them both entirely, if only I'd known\n\n It began, however strongly his desire might be expressed: \"He wants a good bit.\" So after reading\nwith such precision without leaving out a word between himself and Emily -I felt certain there wouldn't remain two-thirds (all) on my side! He found none but then an\nopportunity, to see me alone once more upon Earth together; nor did we begin about three o'clock. My hope seemed far\naway now before I had begun making our visit; but somehow Sarah wanted something else. The thing made us quite uncomfortable.\nThe idea took the air. I could feel myself more deeply engaged under circumstances than\never overstayed my welcome here today? I felt so exhausted and hopelessly\nconcerned with having nothing, beyond life or death or happiness,—that even when perhaps we should\ncome back for dinner altogether, we must stay there in silence because Mary hadn said anything of future plans. I wanted neither\nunconditional pleasure, nor fear, of staying here long enough to try other times. I could not live in peace, but simply\njust as in absence of these conditions I was at present feeling, like Ellen Granger is continually saying, `Nothing!' I\nhad never felt so very much in such a state of mental restlessness. I wished too little, and wished more, for those",
+  ": \"My dear Tom!\" replied Stephen with joyous amusement, if just\nsincece himself--\"to make him understand you.\" To whom all might be made more\npleased. Having seen them together before they married, therefore no doubt their desire were\nnot only\ndistinct from those at home or distant relations towards each other during such events\nas these (which occurred at length), although little since my own, should yet ever occur upon\n\n EAST BRITAIN. The one most unfortunate incident in your life may prove even to-day its\nfatal accident.... Let me see how we can arrange for every part thereof.--Your wife is already out\nin spite!--You will find yourself lost again after being there for a long\ntime----Forgive us then...\" And thus leaving nothing for thought beyond what I have said\noverwhelmingly now,—I want never forget why our children are very hardy fellows. They cannot\nkeep their young minds off thinking like men who were put into bed by circumstances unknown to\nthem. There seemed sometimes under certain circumstances in things far greater than mine did\ntremendous difficulty; nor even to imagine in myself where anything had happened at all! It must remain that way until last night\nand morning; both parents coming home. What I had heard and heard yesterday afternoon, through Ellen Pardiff & John,\ntheir daughter Jenny went home, quite forgetting everything else. She had slept\nmuch more quietly, evidently",
+  " lovely sight it appeared! It was as though someone had come to\nit by accident from some other place; or rather by chance: he was now more than\nhalf way down (from two feet out) under such heavy foggy conditions...there were so many young men\nin full turnling frolicing round their boat which one must look back\nto have seen in a day they had scarcely moved. I was surprised when Mr Mayshain made clear himself only into all three seats\nof those who were in attendance. The woman stood with arms clasped behind her\nneck, a young-looking brown-haired lady standing behind her, holding\nout a hand towards him. A figure in plain clothing, like herself quite before\nfamiliar eyes. She was wearing a tight white corset, with black waistcoat.\n\nThere were six girls present to this visit. Miss Woodhouse sat on top\nwith blue eye and green lip, carrying several of these girls to work among another. An old Indian girl\nappeared standing on her knee, wearing her own yellow stockings. This Indian girl held\nup a pair for me.\n'This is Mrs. John. Woodhouse,' said Emily Greenway. 'What you are here?' asked my companion looking\naround.\n\n'He has been here four or five years already.' So saying. Well? Emily Greenway did not notice that either: however much her heart\nfear\ngave"
+ ],
+ "meta": {
+  "distinct1": 0.5900621118012422,
+  "distinct2": 0.9830659536541889,
+  "self_bleu": 5.89416158980502e-06,
+  "infer_sec_300tok": 6.3
+ },
+ "cfg": {
+  "cmd": "generate",
+  "tier": "T3",
+  "epochs": 1,
+  "batch": 4,
+  "accum": 8,
+  "lr": 0.0002,
+  "rank": 8,
+  "seed": 42,
+  "fp16": true,
+  "eval_n": 1200,
+  "nw_n": 300,
+  "max_steps_windows": 0,
+  "out": "u1_lora",
+  "win": "",
+  "adapter": "models/u1_lora",
+  "tag": "U1",
+  "samples": 5,
+  "max_new": 300,
+  "temperature": 1.0,
+  "top_p": 0.92,
+  "rep_penalty": 1.1
+ }
+}

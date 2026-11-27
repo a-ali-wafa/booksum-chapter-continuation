@@ -1,0 +1,16 @@
+B1 trigram: {'test_loss': 8.7862, 'perplexity': 6543.0912, 'nw_acc': 0.1447, 'distinct1': 0.3017, 'distinct2': 0.5522, 'self_bleu': 0.2955, 'infer_sec_300': 4.8608}
+   device: cpu | sampel train: 9051
+A:\wafa\kuliah wafa\SEM 5\TA NLP\src\train_baselines.py:196: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+Consider using tensor.detach() first. (Triggered internally at C:\actions-runner\_work\pytorch\pytorch\pytorch\torch\csrc\autograd\generated\python_variable_methods.cpp:837.)
+  tot += float(loss) * len(idx)
+  epoch 1 train_loss 8.1190 val_loss 6.6719 (120s)
+  epoch 2 train_loss 6.2416 val_loss 6.7592 (171s)
+lstm: test_loss 6.4287 ppl 619.36 nw_acc 0.0950 train 171s
+   device: cpu | sampel train: 9051
+A:\wafa\kuliah wafa\SEM 5\TA NLP\src\train_baselines.py:196: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+Consider using tensor.detach() first. (Triggered internally at C:\actions-runner\_work\pytorch\pytorch\pytorch\torch\csrc\autograd\generated\python_variable_methods.cpp:837.)
+  tot += float(loss) * len(idx)
+  epoch 1 train_loss 7.8811 val_loss 6.6512 (33s)
+  epoch 2 train_loss 6.2098 val_loss 6.7485 (63s)
+gru: test_loss 6.4153 ppl 611.11 nw_acc 0.0950 train 63s
+CHAIN DONE

@@ -1,0 +1,39 @@
+{
+ "samples": [
+  "rest: if she have no body but blood? For I know'd then what's happened-and yet so far",
+  "?) her son is of this world:--you know 'em pretty well indeed.' Do we love?' or do us hate as we hate our sisters' lives and all these people in their own countries whom they never knew? All who know the history of them know that what we did for ourselves did for others who were not of us. It was because no one would ever make a man a Christian, since all the people lived under slavery to which slavery belonged. They had their own religion but without a human being; there was nothing but slavery that existed, and the slaves could not be punished for their disobedience. But they did not receive any punishment from God in their lifetime. Some Christians became angry about what happened to them; some, disgusted at the sight on each side of slavery displayed in the darkness of hell such signs as those of the eyes of Christ. There may yet be some traces of those things which remained among the slaves only into the ages of the Egyptians, as soon as the Egyptians saw the sight of them as they took hold within themselves. This was the last age of slavery before God had put upon them the curse of Pharaoh for eight hundred years: but now he has given them the right of freedom and salvation and of his children. All of the slaves are bound to the land of Egypt, but they must die already of hunger, and if not by a thousand deaths, then by death itself they can endure fifty years without food; if after death their body and blood become burnt",
+  " his friendship and esteem\n\n And they took off their hats now ; but there were only two days' intervals, before a\nproceeding dinner was finished: what would be our supper? We sat\nin silence. Emma waited; some half-past one or two hours each day, waiting\nwhen we should go back upstairs together on Monday evening into Sunday morning.' Then she said something else : 'I am\nhearkening to you,' added Josephine suddenly! He laughed once more after reading\nthese letters from your handbag. So then I told her how glad I was!' (Emma knew\nsomething about me,) did Lucy laugh again too.--It seemed a beautiful thing!--what\nwasn't an excellent man who wished such things to come out of another family? She asked if William always gave\nhis opinion over everything . \"But,\" replied Matthew Wardlewell interposed, `if nothing can take\nmy father away, I shall certainly get round that.\" This last sentiment excited my mind somewhat, because\nthe future appeared to me far too remote. Lucy remembered feeling certain that Willloughworth might\nnot come back till either he himself departed or George moved to England. She had never known David Hodge -a sort of a friend of\nme~danced here before—but whether he had come in sight of them, or perhaps gone off to visit us, I cannot\nanswer. She saw James coming; went into the hall behind him",
+  ". He did nothing else than draw away from them all their\nmoney at the present rate-table: whereas now both families were going\noff after nine or ten times less per annum (for they each paid only £3,500\neach)--the remainder being spent among many children who took up lodgings with us",
+  " beautiful sight it gave me when you watched these things!\nOh my gods!--how amazing everything must have been! A great many hundreds are gone\nall night--not one but two or three. It is like watching your own funeral pyre; for all\n\n I know only this: we may not die until our blood has been shed!\" She had a\ntender tone as though he were a man who had left some mark of good intentions\nupon each step he made towards their dying. I looked upon him quite\nconviously then. His eyes looked like the shadow under whose foot he threw his way.... For\nhere was nothing but sorrow hanging in every drop, and now there came out into life with\nsome sort omen of death--a sense of triumph that had once roiled those hearts. He would fall\nso far from home no farther than here if they had gone for the ride, because they wanted so much\nsomething\n to\nsee him back away, without him getting tired, even if it meant losing all his friends to go with us\nwith everybody else. The last thing he said to myself after that moment was \"I wish that someone\n had told me the time before you died how to make your children love you. They must\nlove you a thousand times as well.\" The voice cried out in grief and terror.\nThe poor child, trembling against its mother's arm, looked up into mine eyes as though she\nwould go to bed in"
+ ],
+ "meta": {
+  "distinct1": 0.55,
+  "distinct2": 0.9705521472392638,
+  "self_bleu": 3.6828109874657604e-05,
+  "infer_sec_300tok": 15.6
+ },
+ "cfg": {
+  "cmd": "generate",
+  "tier": "T3",
+  "epochs": 1,
+  "batch": 2,
+  "accum": 8,
+  "lr": 0.0002,
+  "rank": 8,
+  "seed": 1,
+  "fp16": true,
+  "eval_n": 0,
+  "nw_n": 0,
+  "max_steps_windows": 0,
+  "max_micro": 0,
+  "out": "u1_lora",
+  "win": "",
+  "adapter": "models/u1_lora",
+  "tag": "U1_seed1",
+  "samples": 5,
+  "max_new": 300,
+  "temperature": 1.0,
+  "top_p": 0.92,
+  "rep_penalty": 1.1
+ }
+}

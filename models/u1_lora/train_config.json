@@ -1,0 +1,11 @@
+{
+ "tier": "T3",
+ "epochs": 2,
+ "val_loss": 3.431943590641022,
+ "rank": 8,
+ "lr": 0.0002,
+ "batch": 4,
+ "accum": 8,
+ "ctx": 384,
+ "device": "cuda"
+}

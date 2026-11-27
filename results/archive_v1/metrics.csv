@@ -1,0 +1,4 @@
+model,tokenization,test_loss,perplexity,next_word_acc,distinct1,distinct2,self_bleu,train_sec,infer_sec_300tok,note
+B1_trigram,word-level,8.7862,6543.091,0.1447,0.3017241379310345,0.5521739130434783,0.29549288720584965,94.5,4.9,baseline statistik; tidak sebanding langsung dengan PPL BPE
+B2_LSTM,word-level,6.4287,619.363,0.095,0.40672782874617736,0.7469135802469136,0.17659749914897294,171.3,2.2,emb 128 hidden 128 layers 2; vocab 15000; tier T1
+B3_GRU,word-level,6.4153,611.114,0.095,0.37037037037037035,0.7507788161993769,0.17159145259176498,62.9,6.6,emb 128 hidden 128 layers 2; vocab 15000; tier T1

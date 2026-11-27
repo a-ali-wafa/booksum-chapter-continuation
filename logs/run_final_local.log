@@ -1,0 +1,143 @@
+=== [23:13] stabilitas tiga seed (adapter Colab, CPU) ===
+W1125 23:14:03.832000 15692 site-packages\torch\distributed\elastic\multiprocessing\redirects.py:29] NOTE: Redirects are currently not supported in Windows or MacOs.
+Loading weights:   0%|          | 0/148 [00:00<?, ?it/s]Loading weights:   7%|7         | 11/148 [00:00<00:03, 45.21it/s]Loading weights:  11%|#         | 16/148 [00:00<00:05, 24.90it/s]Loading weights:  14%|#3        | 20/148 [00:00<00:04, 27.30it/s]Loading weights:  16%|#6        | 24/148 [00:01<00:08, 15.25it/s]Loading weights: 100%|##########| 148/148 [00:01<00:00, 120.07it/s]
+U1_seed1 ppl None | nw None | meta {'distinct1': 0.55, 'distinct2': 0.9705521472392638, 'self_bleu': 3.6828109874657604e-05, 'infer_sec_300tok': 15.6}
+W1125 23:15:46.607000 23928 site-packages\torch\distributed\elastic\multiprocessing\redirects.py:29] NOTE: Redirects are currently not supported in Windows or MacOs.
+Loading weights:   0%|          | 0/148 [00:00<?, ?it/s]Loading weights:   5%|4         | 7/148 [00:00<00:02, 51.51it/s]Loading weights:   9%|8         | 13/148 [00:00<00:03, 38.52it/s]Loading weights:  11%|#1        | 17/148 [00:00<00:06, 21.38it/s]Loading weights: 100%|##########| 148/148 [00:00<00:00, 216.66it/s]
+U1_seed2 ppl None | nw None | meta {'distinct1': 0.5923961096374889, 'distinct2': 0.9813499111900533, 'self_bleu': 5.0003677680334895e-06, 'infer_sec_300tok': 23.1}
+W1125 23:18:08.460000 23748 site-packages\torch\distributed\elastic\multiprocessing\redirects.py:29] NOTE: Redirects are currently not supported in Windows or MacOs.
+Loading weights:   0%|          | 0/148 [00:00<?, ?it/s]Loading weights:   4%|4         | 6/148 [00:00<00:02, 54.69it/s]Loading weights:   8%|8         | 12/148 [00:00<00:07, 18.47it/s]Loading weights: 100%|##########| 148/148 [00:00<00:00, 246.62it/s]
+U1_seed3 ppl None | nw None | meta {'distinct1': 0.5540765391014975, 'distinct2': 0.9774436090225563, 'self_bleu': 4.110689671847716e-05, 'infer_sec_300tok': 22.3}
+=== [23:20] B2 LSTM tier T2 ===
+   batch efektif: 28 | eval chunk: 28
+   device: cpu | sampel train: 61705 | posisiawasi per epoch: 3702300
+A:\wafa\kuliah wafa\SEM 5\TA NLP\src\train_baselines.py:204: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+Consider using tensor.detach() first. (Triggered internally at C:\actions-runner\_work\pytorch\pytorch\pytorch\torch\csrc\autograd\generated\python_variable_methods.cpp:837.)
+  tot += float(loss) * len(idx)
+  epoch 1 train_loss 6.1450 val_loss 5.7612 (630s)
+  epoch 2 train_loss 5.6180 val_loss 5.4984 (1458s)
+  epoch 3 train_loss 5.3807 val_loss 5.3387 (2303s)
+lstm: test_loss 5.1775 ppl 177.24 nw_acc 0.1740 train 2303s
+=== [00:02] B3 GRU tier T2 ===
+   batch efektif: 28 | eval chunk: 28
+   device: cpu | sampel train: 61705 | posisiawasi per epoch: 3702300
+A:\wafa\kuliah wafa\SEM 5\TA NLP\src\train_baselines.py:204: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+Consider using tensor.detach() first. (Triggered internally at C:\actions-runner\_work\pytorch\pytorch\pytorch\torch\csrc\autograd\generated\python_variable_methods.cpp:837.)
+  tot += float(loss) * len(idx)
+  epoch 1 train_loss 6.1421 val_loss 5.7451 (1088s)
+  epoch 2 train_loss 5.5255 val_loss 5.3509 (1963s)
+  epoch 3 train_loss 5.1889 val_loss 5.1824 (2830s)
+gru: test_loss 5.0575 ppl 157.20 nw_acc 0.1902 train 2830s
+=== [00:54] samakan protokol + tabel + verdict + QA ===
+prompt uji (40 kata pertama bab): 300
+B1 trigram  : nw_acc(protol 40-kata) = 0.1533 pada 300 prompt
+LSTM    : nw_acc(protol 40-kata) = 0.1633 pada 300 prompt
+GRU    : nw_acc(protol 40-kata) = 0.1400 pada 300 prompt
+total waktu 23 s
+W1126 00:55:13.826000 17248 site-packages\torch\distributed\elastic\multiprocessing\redirects.py:29] NOTE: Redirects are currently not supported in Windows or MacOs.
+commit=0f25b5b-dirty src_hash=f866f80d5986 device=cpu | python 3.13.4, numpy 2.3.5, pandas 3.0.5, torch 2.9.1+cpu
+stability distinct1: 0.550 - 0.592 (selisih 0.042)
+stability distinct2: 0.971 - 0.981 (selisih 0.011)
+stability self_bleu: 0.000 - 0.000 (selisih 0.000)
+sampling distinct1: 0.705 - 0.768 (selisih 0.063)
+sampling distinct2: 0.986 - 0.998 (selisih 0.013)
+sampling self_bleu: 0.000 - 0.000 (selisih 0.000)
+comparison.csv + COMPARISON.md | baris model: 7 | ['B1_trigram', 'B2_LSTM', 'B3_GRU', 'B4_gpt2_zero_shot', 'U1', 'U1_c512', 'U1_r16']
+error_analysis.md ditulis | sampel dinilai: 15 | kategori: {'tokoh hilang/berubah': 5, 'kalimat terputus': 11, 'artefak decoding (spasi ganda/token panjang)': 8, 'topik bergeser': 1, 'tidak ada kegagalan menonjol': 2}
+=== KEPUTUSAN MODEL UTAMA (U1) ===
+  [LOLOS        ] 1_lebih_tahu_kata_berikutnya
+                  champion_nw_acc = 0.3125
+                  B4_nw_acc = 0.2986
+                  konteks_perplexity = {'champion_BPE': 34.174, 'B4_BPE': 56.15, 'catatan': 'sama tokenisasi, boleh dibandingkan langsung'}
+  [LOLOS        ] 2_menulis_panjang_tanpa_loop
+                  sampel = 5
+                  kata_per_sampel = [270, 281, 276, 276, 263]
+                  repetisi_12gram_terburuk = [1, 1, 1, 1, 1]
+                  loop_tajam = 0
+  [belum terukur] 3_dinilai_manusia_lebih_baik
+                  catatan = menunggu results/rubrik.json (10-15 prompt x 2 penilai)
+                  rata_champion = None
+                  rata_baseline = None
+  [LOLOS        ] 4_stabil_tiga_seed
+                  seed = ['U1_seed2', 'U1_seed1', 'U1_seed3']
+                  rentang = {'distinct1': 0.0424, 'distinct2': 0.0108, 'self_bleu': 0.0}
+  [LOLOS        ] 5_menang_di_hampir_semua_kolom
+                  detail = {'next_word_acc': {'champion': 0.3125, 'terbaik': 0.3125, 'unggulan': True}, 'distinct1': {'champion': 0.5900621118012422, 'terbaik': 0.5900621118012422, 'unggulan': True}, 'distinct2': {'champion': 0.9830659536541888, 'terbaik': 0.9830659536541888, 'unggulan': True}, 'self_bleu': {'champion': 5.89416158980502e-06, 'terbaik': 5.89416158980502e-06, 'unggulan': True}, 'infer_sec_300tok': {'champion': 6.3, 'terbaik': 2.2, 'unggulan': False}}
+                  jumlahunggulan = 4
+  [LOLOS        ] 6_bisa_dijalankan_orang_lain
+                  adapter = ['u1_lora', 'u1_lora_c512', 'u1_lora_r16']
+                  checkpoint_lengkap = True
+                  baris_runs_csv = True
+                  kontrak_muat_ui = True
+                  versi_kode = True
+Ringkasan: {'terukur': 5, 'lulus': 5, 'belum_terukur': 1, 'gagal': 0}
+Pernyataan 'model terbaik' berlaku penuh: True
+==============================================================================
+model (metrics.csv)  run  hasil
+[ok]   B1_trigram          B1   konsisten
+[ok]   B4_gpt2_zero_shot   B4   konsisten
+[ok]   U1                  U1   konsisten
+[ok]   U1_c512             U1_c512 konsisten
+[ok]   U1_r16              U1_r16 konsisten
+[ok]   B2_LSTM             B2   konsisten
+[ok]   B3_GRU              B3   konsisten
+==============================================================================
+TOTAL 7 pasangan | konsisten 7 | bermasalah 0
+Catatan: baris `_40kata` (protokol next-word yang disamakan) memang tidak punya baris run
+tersendiri karena tidak ada training ulang, jadi angkanya hidup di berkas protokol.
+==========================================================================
+[ok]  data/stats.json ada
+[ok]  split per buku tanpa bocor  :: buku bocor = 0
+[ok]  korpus train/val/test tertulis
+[ok]  tier T1/T2/T3 ada  :: ['T1_word.npz', 'T2_word.npz', 'T3_word.npz']
+[ok]  jendela transformer ada
+[ok]  prompt evaluasi dari test set  :: 15 prompt
+[ok]  data/README.md ditulis
+[ok]  B1 trigram punya baris metrik
+[ok]  B2 LSTM punya baris metrik
+[ok]  B3 GRU punya baris metrik
+[ok]  B4 zero-shot punya baris metrik
+[ok]  protokol next-word disamakan (measure_nw sudah jalan)  :: B1_trigram_40kata, B2_LSTM_40kata, B3_GRU_40kata, B1_trigram_40kata, B2_LSTM_40kata, B3_GRU_40kata
+[ok]  checkpoint LSTM tersimpan  :: 16094 KB
+[ok]  checkpoint GRU tersimpan  :: 15836 KB
+[ok]  adapter LoRA dihasilkan  :: u1_lora, u1_lora_c512, u1_lora_r16
+[ok]  adapter_config.json ada
+[ok]  bobot adapter tersimpan
+[ok]  runs.csv mencatat U1 (val loss + waktu)  :: val_loss=[3.4319, 3.4319] test_loss=[3.6262, 3.5315] ppl=[37.57, 34.174]
+[ok]  contoh keluaran U1 tersimpan
+[ok]  notebook 01_pipeline_and_model.ipynb ada
+[ok]  notebook Colab ada
+[ok]  tabel perbandingan dihasilkan
+[ok]  metrics.csv bisa ditrace ke runs.csv (cross_check 0 bermasalah)  :: TOTAL 7 pasangan | konsisten 7 | bermasalah 0
+[ok]  COMPARISON.md dihasilkan
+[ok]  log eksekusi tersimpan
+[ok]  versi kode tercatat (commit/hash + pustaka)  :: commit=0f25b5b-dirty src=f866f80d5986 torch=2.9.1+cpu
+==========================================================================
+TOTAL 26 cek | lolos 26 | belum 0
+
+Baris metrik saat ini:
+            model tokenization  test_loss  perplexity  next_word_acc
+       B1_trigram   word-level     8.7862    6543.091         0.1447
+B4_gpt2_zero_shot     BPE-GPT2     4.0280      56.150         0.2986
+               U1     BPE-GPT2     3.5315      34.174         0.3125
+          U1_c512     BPE-GPT2     3.5176      33.705         0.3579
+           U1_r16     BPE-GPT2     3.5069      33.344         0.2986
+       U1_T07_P90     BPE-GPT2        NaN         NaN            NaN
+       U1_T10_P92     BPE-GPT2        NaN         NaN            NaN
+       U1_T12_P95     BPE-GPT2        NaN         NaN            NaN
+          B2_LSTM   word-level     6.4287     619.363         0.0950
+           B3_GRU   word-level     6.4153     611.114         0.0950
+          B2_LSTM   word-level     6.1592     473.046         0.1205
+           B3_GRU   word-level     5.9919     400.170         0.1208
+B1_trigram_40kata   word-level        NaN         NaN         0.1533
+   B2_LSTM_40kata   word-level        NaN         NaN         0.0400
+    B3_GRU_40kata   word-level        NaN         NaN         0.0700
+         U1_seed1     BPE-GPT2        NaN         NaN            NaN
+         U1_seed2     BPE-GPT2        NaN         NaN            NaN
+         U1_seed3     BPE-GPT2        NaN         NaN            NaN
+          B2_LSTM   word-level     5.1775     177.240         0.1740
+           B3_GRU   word-level     5.0575     157.196         0.1902
+B1_trigram_40kata   word-level        NaN         NaN         0.1533
+   B2_LSTM_40kata   word-level        NaN         NaN         0.1633
+    B3_GRU_40kata   word-level        NaN         NaN         0.1400
+FINAL_LOKAL_SELESAI

@@ -1,0 +1,31 @@
+### [14:40] LSTM v2
+   batch efektif: 28 | eval chunk: 28
+   device: cpu | sampel train: 9051 | posisiawasi per epoch: 543060
+A:\wafa\kuliah wafa\SEM 5\TA NLP\src\train_baselines.py:204: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+Consider using tensor.detach() first. (Triggered internally at C:\actions-runner\_work\pytorch\pytorch\pytorch\torch\csrc\autograd\generated\python_variable_methods.cpp:837.)
+  tot += float(loss) * len(idx)
+  epoch 1 train_loss 6.5720 val_loss 6.5057 (136s)
+  epoch 2 train_loss 6.3333 val_loss 6.4882 (265s)
+  epoch 3 train_loss 6.1989 val_loss 6.3511 (398s)
+lstm: test_loss 6.1592 ppl 473.05 nw_acc 0.1205 train 398s
+### [14:50] GRU v2
+   batch efektif: 28 | eval chunk: 28
+   device: cpu | sampel train: 9051 | posisiawasi per epoch: 543060
+A:\wafa\kuliah wafa\SEM 5\TA NLP\src\train_baselines.py:204: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+Consider using tensor.detach() first. (Triggered internally at C:\actions-runner\_work\pytorch\pytorch\pytorch\torch\csrc\autograd\generated\python_variable_methods.cpp:837.)
+  tot += float(loss) * len(idx)
+  epoch 1 train_loss 6.5238 val_loss 6.4623 (192s)
+  epoch 2 train_loss 6.1969 val_loss 6.2985 (328s)
+  epoch 3 train_loss 6.0207 val_loss 6.1907 (465s)
+gru: test_loss 5.9919 ppl 400.17 nw_acc 0.1208 train 465s
+### [15:02] U1 LoRA T1_gpt2 1 epoch
+W1125 15:03:23.760000 18208 site-packages\torch\distributed\elastic\multiprocessing\redirects.py:29] NOTE: Redirects are currently not supported in Windows or MacOs.
+Loading weights:   0%|          | 0/148 [00:00<?, ?it/s]Loading weights:   6%|6         | 9/148 [00:00<00:02, 60.35it/s]Loading weights:  11%|#         | 16/148 [00:00<00:03, 38.39it/s]Loading weights:  16%|#5        | 23/148 [00:00<00:02, 46.24it/s]Loading weights:  20%|#9        | 29/148 [00:00<00:02, 49.28it/s]Loading weights:  24%|##3       | 35/148 [00:00<00:03, 30.83it/s]Loading weights: 100%|##########| 148/148 [00:00<00:00, 153.40it/s]
+C:\Users\asus\AppData\Local\Programs\Python\Python313\Lib\site-packages\peft\tuners\lora\layer.py:2941: UserWarning: fan_in_fan_out is set to False but the target module is `Conv1D`. Setting fan_in_fan_out to True.
+  warnings.warn(
+trainable params: 1,032,192 || all params: 125,472,000 || trainable%: 0.8226
+[transformers] `loss_type=None` was set in the config but it is unrecognized. Using the default loss: `ForCausalLMLoss`.
+A:\wafa\kuliah wafa\SEM 5\TA NLP\src\gpt2_models.py:181: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+Consider using tensor.detach() first. (Triggered internally at C:\actions-runner\_work\pytorch\pytorch\pytorch\torch\csrc\autograd\generated\python_variable_methods.cpp:837.)
+  running += float(out.loss)
+   micro 20/1055 loss 0.5330 | 0.11 batch/s | perkiraan sisa 160 menit

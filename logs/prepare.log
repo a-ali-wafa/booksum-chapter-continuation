@@ -1,0 +1,28 @@
+[1/6] memuat dataset ...
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Generating train split:   0%|          | 0/9600 [00:00<?, ? examples/s]Generating train split: 100%|##########| 9600/9600 [00:07<00:00, 1227.81 examples/s]Generating train split: 100%|##########| 9600/9600 [00:07<00:00, 1226.08 examples/s]
+Generating validation split:   0%|          | 0/1484 [00:00<?, ? examples/s]Generating validation split: 100%|##########| 1484/1484 [00:00<00:00, 1816.20 examples/s]Generating validation split: 100%|##########| 1484/1484 [00:00<00:00, 1724.40 examples/s]
+Generating test split:   0%|          | 0/1431 [00:00<?, ? examples/s]Generating test split: 100%|##########| 1431/1431 [00:01<00:00, 1350.93 examples/s]Generating test split: 100%|##########| 1431/1431 [00:01<00:00, 1347.15 examples/s]
+   baris lolos cleaning: 12391 | buku: 7462 | sumber: 8
+[2/6] split per book_id ...
+   train 9915 / val 1054 / test 1422 | buku lintas split: 0
+[3/6] menulis korpus teks ...
+[4/6] vocab word-level ...
+   ukuran vocab: 15000
+[5/6] tier + jendela word-level ...
+   T1: 60 baris -> 9051 sampel word-level
+   T2: 399 baris -> 61705 sampel word-level
+   T3: 1200 baris -> 184549 sampel word-level
+[5b/6] jendela evaluasi (val/test) ...
+   val: 46440 sampel word-level
+   test: 45105 sampel word-level
+[6/6] jendela GPT-2 (butuh tokenizer) ...
+[transformers] Token indices sequence length is longer than the specified maximum sequence length for this model (6186 > 1024). Running this sequence through the model will result in indexing errors
+   eval_val: 2000 jendela x 384 token
+   eval_test: 2000 jendela x 384 token
+   T1: 2109 jendela x 384 token
+   T2: 15909 jendela x 384 token
+   T3: 47961 jendela x 384 token
+   prompts.json: 15 seed
+SELESAI {"rows_after_clean": 12391, "unique_books": 7462, "rows_per_split": {"train": 9915, "val": 1054, "test": 1422}, "books_leaking_across_split": 0, "vocab_size": 15000, "oov_share_test": 0.1092, "elapsed_sec": 448.5}
+prepare exit=0

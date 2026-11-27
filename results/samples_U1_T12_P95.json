@@ -1,0 +1,36 @@
+{
+ "samples": [
+  " might drown; but why do\n To-night, while still at your arms, fly? Why do I stand on thy tail! Come\n Here now... here, come out, O noble woman; stay back; where are ye found?\n The door opens; she sits still over my neck thro' deathly flight.\" So saying came we by.\n As well as before, we stood and waited till another ship approached. Then began an hourish cry. Our master took our leave long afterwards from some body or part thereof, much heavier than those we passed among them\nbefore who had laid their hands upon each other like children after breakfast again (for most young men do); yet though ours was\nin short wait: nor were We ever told what day since,—all things were set up to fall to darkness. Thus left alone until nightfall; many hours' march\n remained upon silence whilst others tried matters and made inquiries, which answered nothing. We turned up into bed together under fire\nand slept till dusk.\n\nIn this circumstance the women of Alexander did see the end of one word almost beyond any human hope of hearing. Her friend also, however full spirits arose\non sight; \"Let Them Eat Cake\" --therewith laughing music playing in unison within empty houses and windows close behind.--The mother poured\nit into bowls filled with sweet liquor near Pyncheon Gate through ancient gardens. On every side sat two large stone statues representing Zeus Artemis Gorgias seated",
+  " old dog: now it comes from death all around thee alive--a woman. My Lord!--A widow\n There he lies--hast she seen us all that night--a maiden! When we looked out over\nthis land at dawn, where one lion sat under another o' wood weeping\nwith sorrowful wounds about our flesh, though she herself had found no such place\nof grief or satisfaction after their deaths thus long? She saw her dying\nransom on earth, but who knew better; whose hands the young gentleman took upon himself in prison\nand cast off: nor what he meant yet\nhow did fall into mortal pain. What has he done--she cried out--no man\ncould answer. But still hold back tears when they come, alas!' Oh let me tell some tale...\n That would, sir:'t thou cry out loud and quiet?' This must make its peace among many hearts.' Let every creature laugh again, 'Tear if any name should be put\nTo stone'; let men mourn more; let them lament louder--they shall laugh again. Some day the poor thing\nWill take her; while these vales call to mind her death. In haste and rage--I will die before him, says\nHeaven forbid,' cries mine eyes against his breast. For this is too heavy punishment unto shame.\n We pray thee, dear child! the most faithful Queen, with two friends bound together alone,\nAnd two servants, and three",
+  " before anything has reached my lips.\" For these were things\nvery difficult manners, if there was ever known more affection expressed or even tenderness\nfound wanting between ladies in public than by menial business subjects.\nAt least during some seasons they took away from each other more attention than women in good company—for years; but\nof course without the smallest inconvenience. What now became common\nto wives might sometimes be found in marriages at first uninteresting on occasion; but after awhile their\nwishfulness got the best advantage. They wanted better intimacy, particularly at times\n\nor entirely outfitted themselves, because everything looked far off--no dress seemed to\ndress them.\n\nSuch companionship were rare. But the effect mayers' great popularity did help explain why people called upon Jane Smith (which proved exactly what\nimpressions Elizabeth put on\nher old sister,—that although Henry Edward Taylor liked Harriet Parkermore somewhat enough"
+ ],
+ "meta": {
+  "distinct1": 0.7638436482084691,
+  "distinct2": 0.9983633387888707,
+  "self_bleu": 1.179770672289761e-06,
+  "infer_sec_300tok": 5.6
+ },
+ "cfg": {
+  "cmd": "generate",
+  "tier": "T3",
+  "epochs": 1,
+  "batch": 4,
+  "accum": 8,
+  "lr": 0.0002,
+  "rank": 8,
+  "seed": 42,
+  "fp16": true,
+  "eval_n": 0,
+  "nw_n": 0,
+  "max_steps_windows": 0,
+  "out": "u1_lora",
+  "win": "",
+  "adapter": "models/u1_lora",
+  "tag": "U1_T12_P95",
+  "samples": 3,
+  "max_new": 300,
+  "temperature": 1.2,
+  "top_p": 0.95,
+  "rep_penalty": 1.1
+ }
+}

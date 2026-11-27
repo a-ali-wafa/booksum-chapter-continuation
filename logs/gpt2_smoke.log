@@ -1,0 +1,15 @@
+Could not reach the Hub ([Errno 11001] getaddrinfo failed). Using cached commit hash for 'gpt2'.
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+W1125 12:52:21.728000 19288 site-packages\torch\distributed\elastic\multiprocessing\redirects.py:29] NOTE: Redirects are currently not supported in Windows or MacOs.
+Loading weights:   0%|          | 0/148 [00:00<?, ?it/s]Loading weights:   4%|4         | 6/148 [00:00<00:02, 54.36it/s]Loading weights:   8%|8         | 12/148 [00:00<00:04, 30.91it/s]Loading weights:  11%|#         | 16/148 [00:00<00:04, 28.12it/s]Loading weights:  14%|#3        | 20/148 [00:00<00:06, 19.77it/s]Loading weights: 100%|##########| 148/148 [00:00<00:00, 172.29it/s]
+[transformers] `loss_type=None` was set in the config but it is unrecognized. Using the default loss: `ForCausalLMLoss`.
+B4 zero-shot: loss 4.1571 ppl 63.88 nw_acc 0.6
+W1125 13:00:39.944000 4212 site-packages\torch\distributed\elastic\multiprocessing\redirects.py:29] NOTE: Redirects are currently not supported in Windows or MacOs.
+Loading weights:   0%|          | 0/148 [00:00<?, ?it/s]Loading weights:   3%|3         | 5/148 [00:00<00:08, 17.03it/s]Loading weights:   5%|4         | 7/148 [00:00<00:08, 17.22it/s]Loading weights:   7%|6         | 10/148 [00:00<00:06, 21.09it/s]Loading weights:   9%|8         | 13/148 [00:00<00:07, 17.39it/s]Loading weights:  10%|#         | 15/148 [00:01<00:10, 12.48it/s]Loading weights:  11%|#1        | 17/148 [00:01<00:21,  6.00it/s]Loading weights: 100%|##########| 148/148 [00:01<00:00, 81.54it/s]
+C:\Users\asus\AppData\Local\Programs\Python\Python313\Lib\site-packages\peft\tuners\lora\layer.py:2941: UserWarning: fan_in_fan_out is set to False but the target module is `Conv1D`. Setting fan_in_fan_out to True.
+  warnings.warn(
+trainable params: 1,032,192 || all params: 125,472,000 || trainable%: 0.8226
+[transformers] `loss_type=None` was set in the config but it is unrecognized. Using the default loss: `ForCausalLMLoss`.
+A:\wafa\kuliah wafa\SEM 5\TA NLP\src\gpt2_models.py:181: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+Consider using tensor.detach() first. (Triggered internally at C:\actions-runner\_work\pytorch\pytorch\pytorch\torch\csrc\autograd\generated\python_variable_methods.cpp:837.)
+  running += float(out.loss)
