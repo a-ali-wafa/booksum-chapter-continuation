@@ -1,0 +1,484 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>BookSum Lab: Paragraph Continuation &amp; Text Generation (Kelompok 2A)</title>
+  <meta name="description" content="Konsol evaluasi Text Generation dan Paragraph Continuation pada corpus BookSum menggunakan GPT-2 LoRA serta baseline Trigram, LSTM, GRU, dan GPT-2 zero-shot.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Mono:wght@400;500&family=Host+Grotesk:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/app.css">
+</head>
+<body>
+  <a class="skip" href="#main">Langsung ke ruang kerja</a>
+
+  <header class="topbar">
+    <div class="container topbar__inner">
+      <div class="brand">
+        <span class="brand__mark">BookSum Lab</span>
+        <span class="brand__meta">Kelompok 2A INT</span>
+      </div>
+
+      <div class="tablist" role="tablist" aria-label="Ruang kerja evaluasi NLP">
+        <button type="button" role="tab" id="tab-workbench" aria-selected="true" data-tab="workbench" tabindex="0">Uji text generation</button>
+        <button type="button" role="tab" id="tab-comparison" aria-selected="false" data-tab="comparison" tabindex="-1">Perbandingan model</button>
+        <button type="button" role="tab" id="tab-errors" aria-selected="false" data-tab="errors" tabindex="-1">Error analysis</button>
+        <button type="button" role="tab" id="tab-pipeline" aria-selected="false" data-tab="pipeline" tabindex="-1">Data &amp; training</button>
+      </div>
+
+      <div class="topbar__actions">
+        <button type="button" id="btn-env" class="btn btn--quiet btn--compact" aria-haspopup="dialog">
+          <span id="env-status-label">Memeriksa runtime…</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main" class="container main-shell">
+    <div id="global-error" class="notice notice--bad" role="alert" hidden>
+      <p id="global-error-text">Gagal memuat data eksperimen dari server lokal.</p>
+      <button type="button" id="btn-retry-state" class="btn btn--quiet btn--compact">Muat ulang data</button>
+    </div>
+
+    <!-- TAB 1: UJI TEXT GENERATION -->
+    <section role="tabpanel" id="panel-workbench" aria-labelledby="tab-workbench" data-panel="workbench">
+      <div class="panel-head">
+        <div>
+          <h1>Paragraph continuation dengan autoregressive language model</h1>
+          <p class="lead">Masukkan seed prompt berupa paragraf awal cerita (atau pilih test set BookSum) untuk menghasilkan paragraf kelanjutan secara streaming.</p>
+        </div>
+        <div class="segmented" role="group" aria-label="Mode tampilan teks">
+          <button type="button" class="seg-btn" data-view="split" aria-pressed="true">Pisah seed prompt &amp; output</button>
+          <button type="button" class="seg-btn" data-view="book" aria-pressed="false">Gabung dalam satu paragraf</button>
+        </div>
+      </div>
+
+      <div class="panels workbench-grid">
+        <!-- Kolom Kendali Operator -->
+        <aside class="pane pane--controls" aria-label="Pengaturan model dan decoding">
+          <div class="field">
+            <label for="prompt-select">Seed prompt dari BookSum test set</label>
+            <select id="prompt-select" name="prompt_index">
+              <option value="0">Memuat daftar seed prompt…</option>
+            </select>
+            <p class="field__help" id="prompt-select-help">15 paragraf awal dari test split yang tidak pernah masuk data training.</p>
+          </div>
+
+          <div class="switch-row">
+            <label for="trim-sentence" class="switch-label">
+              <span>Potong seed prompt di akhir kalimat utuh</span>
+              <input id="trim-sentence" type="checkbox" switch>
+            </label>
+            <p class="field__help">Merapikan batas context window 256 token agar transisi kalimat lebih natural.</p>
+          </div>
+
+          <fieldset class="fieldset">
+            <legend>Fine-tuned model utama (GPT-2 + LoRA)</legend>
+            <div class="chip-group" id="u-variant-group">
+              <input type="radio" name="u_model" id="m-u1" value="U1" checked>
+              <label for="m-u1">U1 (LoRA r=8, ctx 256)</label>
+              <input type="radio" name="u_model" id="m-u1c512" value="U1_c512">
+              <label for="m-u1c512">U1_c512 (ctx 512)</label>
+              <input type="radio" name="u_model" id="m-u1r16" value="U1_r16">
+              <label for="m-u1r16">U1_r16 (LoRA r=16)</label>
+            </div>
+            <p class="field__help" id="u-variant-help">Default: U1 (LoRA rank 8, context window 256+128 token) pada tier T3.</p>
+          </fieldset>
+
+          <div class="field">
+            <label for="compare-select">Bandingkan dengan baseline</label>
+            <select id="compare-select" name="compare">
+              <option value="none">Tanpa baseline (satu kolom)</option>
+              <option value="B2" selected>B2: LSTM language model (word-level)</option>
+              <option value="B3">B3: GRU language model (word-level)</option>
+              <option value="B4">B4: GPT-2 small zero-shot</option>
+              <option value="B1">B1: Trigram language model</option>
+              <option value="REF">Ground truth reference (teks asli corpus)</option>
+            </select>
+            <p class="field__help">Membandingkan output autoregressive decoder BPE terhadap degradasi &lt;OOV&gt; pada word-level RNN.</p>
+          </div>
+
+          <div class="slider-grid">
+            <div class="field">
+              <div class="field__row">
+                <label for="ctrl-temp">Temperature</label>
+                <output for="ctrl-temp" id="val-temp" class="measured">1.00</output>
+              </div>
+              <input id="ctrl-temp" type="range" min="0" max="1.5" step="0.05" value="1.0">
+            </div>
+
+            <div class="field">
+              <div class="field__row">
+                <label for="ctrl-topp">Top-p (nucleus sampling)</label>
+                <output for="ctrl-topp" id="val-topp" class="measured">0.92</output>
+              </div>
+              <input id="ctrl-topp" type="range" min="0.5" max="1.0" step="0.02" value="0.92">
+            </div>
+
+            <div class="field">
+              <div class="field__row">
+                <label for="ctrl-maxnew">Max new tokens</label>
+                <output for="ctrl-maxnew" id="val-maxnew" class="measured">300</output>
+              </div>
+              <input id="ctrl-maxnew" type="range" min="50" max="500" step="25" value="300">
+            </div>
+
+            <div class="field">
+              <div class="field__row">
+                <label for="ctrl-rep">Repetition penalty</label>
+                <output for="ctrl-rep" id="val-rep" class="measured">1.10</output>
+              </div>
+              <input id="ctrl-rep" type="range" min="1.0" max="1.35" step="0.05" value="1.1">
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="ctrl-seed">Random seed</label>
+            <select id="ctrl-seed" name="seed">
+              <option value="42" selected>42 (default experiment)</option>
+              <option value="1">1 (stability test 1)</option>
+              <option value="2">2 (stability test 2)</option>
+              <option value="3">3 (stability test 3)</option>
+              <option value="random">Random setiap inference</option>
+            </select>
+            <p class="field__help" id="archive-preset-help">Archive Prompt 1 tersedia untuk preset T=0.7/p=0.90, T=1.0/p=0.92, T=1.2/p=0.95, serta random seed 1, 2, dan 3.</p>
+          </div>
+
+          <div class="switch-row">
+            <label for="pace-stream" class="switch-label">
+              <span>Aktifkan token streaming saat replay archive</span>
+              <input id="pace-stream" type="checkbox" switch checked>
+            </label>
+          </div>
+
+          <div class="action-row">
+            <button type="button" id="btn-generate" class="btn btn--primary">Generate paragraf lanjutan</button>
+            <span class="copy-wrap">
+              <button type="button" id="btn-copy-out" class="btn btn--quiet" command="--copy" commandfor="primary-output-text" aria-label="Salin output paragraf model utama">Copy output</button>
+              <span class="tip" role="status"></span>
+            </span>
+          </div>
+        </aside>
+
+        <!-- Kolom Panggung Teks & Telemetri -->
+        <div class="pane pane--stage">
+          <div class="prompt-block">
+            <div class="prompt-block__head">
+              <label for="prompt-input">Seed prompt (input paragraf bahasa Inggris)</label>
+              <button type="button" id="btn-reset-prompt" class="btn btn--quiet btn--compact" hidden>Reset ke seed prompt asli</button>
+            </div>
+            <textarea id="prompt-input" rows="6" placeholder="Tulis atau tempel paragraf pembuka berbahasa Inggris untuk dilanjutkan oleh model…"></textarea>
+            <p class="field__help" id="prompt-input-help" aria-live="polite"></p>
+
+            <dl class="meta-strip" id="prompt-meta">
+              <div><dt>Unit corpus</dt><dd id="meta-book" class="measured">-</dd></div>
+              <div><dt>Source</dt><dd id="meta-source" class="measured">-</dd></div>
+              <div><dt>Word count</dt><dd id="meta-words" class="measured">0</dd></div>
+              <div><dt>Detected entities</dt><dd id="meta-chars">-</dd></div>
+            </dl>
+          </div>
+
+          <!-- Panggung Keluaran 1 atau 2 Kolom -->
+          <div class="outputs-grid" id="outputs-grid" data-compare="on">
+            <article class="output-col" aria-labelledby="primary-heading">
+              <header class="output-col__head">
+                <h2 id="primary-heading" class="output-col__title">Primary model: U1 (GPT-2 + LoRA)</h2>
+                <span id="primary-mode-chip" class="state-chip state-chip--cool" role="status">Ready</span>
+              </header>
+
+              <div id="primary-output-box" class="prose-well">
+                <div class="skeleton-stack" id="primary-skeleton" hidden>
+                  <div class="skeleton-line"></div>
+                  <div class="skeleton-line"></div>
+                  <div class="skeleton-line skeleton-line--short"></div>
+                </div>
+                <div class="empty-well" id="primary-empty">
+                  <p>Belum ada output paragraf untuk konfigurasi ini.</p>
+                  <p class="field__help">Tekan tombol Generate paragraf lanjutan di panel kiri untuk memutar evaluation archive atau menjalankan live inference.</p>
+                </div>
+                <div class="notice notice--bad" id="primary-unavailable" hidden>
+                  <p id="primary-unavailable-msg"></p>
+                </div>
+                <div id="primary-output-text" class="prose-copy" hidden></div>
+              </div>
+
+              <dl class="telemetry-grid" id="primary-telemetry">
+                <div><dt>Word count</dt><dd class="measured" id="p-words">-</dd></div>
+                <div><dt>Inference 300 tok</dt><dd class="measured" id="p-sec">-</dd></div>
+                <div><dt>Distinct-1</dt><dd class="measured" id="p-d1">-</dd></div>
+                <div><dt>Distinct-2</dt><dd class="measured" id="p-d2">-</dd></div>
+                <div><dt>Topic overlap</dt><dd class="measured" id="p-ov">-</dd></div>
+                <div><dt>12-gram loop</dt><dd class="measured" id="p-loop">-</dd></div>
+              </dl>
+
+              <div class="diag-row" id="primary-diag" aria-label="Diagnosis error analysis"></div>
+            </article>
+
+            <article class="output-col" id="compare-col" aria-labelledby="compare-heading">
+              <header class="output-col__head">
+                <h2 id="compare-heading" class="output-col__title">Baseline: B2 LSTM</h2>
+                <div class="output-col__tools">
+                  <label class="oov-toggle" id="oov-toggle-wrap">
+                    <input type="checkbox" id="toggle-oov" checked>
+                    <span>Highlight &lt;OOV&gt;</span>
+                  </label>
+                  <span id="compare-mode-chip" class="state-chip state-chip--neutral" role="status">Ready</span>
+                </div>
+              </header>
+
+              <div id="compare-output-box" class="prose-well">
+                <div class="skeleton-stack" id="compare-skeleton" hidden>
+                  <div class="skeleton-line"></div>
+                  <div class="skeleton-line"></div>
+                  <div class="skeleton-line skeleton-line--short"></div>
+                </div>
+                <div class="empty-well" id="compare-empty">
+                  <p>Kolom baseline siap membandingkan output paragraf.</p>
+                  <p class="field__help">Bandingkan koherensi subword BPE milik U1 terhadap kemunculan token &lt;OOV&gt; pada baseline word-level.</p>
+                </div>
+                <div class="notice notice--bad" id="compare-unavailable" hidden>
+                  <p id="compare-unavailable-msg"></p>
+                </div>
+                <div id="compare-output-text" class="prose-copy" hidden></div>
+              </div>
+
+              <dl class="telemetry-grid" id="compare-telemetry">
+                <div><dt>Word count</dt><dd class="measured" id="c-words">-</dd></div>
+                <div><dt>Inference 300 tok</dt><dd class="measured" id="c-sec">-</dd></div>
+                <div><dt>Distinct-1</dt><dd class="measured" id="c-d1">-</dd></div>
+                <div><dt>Distinct-2</dt><dd class="measured" id="c-d2">-</dd></div>
+                <div><dt>Topic overlap</dt><dd class="measured" id="c-ov">-</dd></div>
+                <div><dt>Token &lt;OOV&gt;</dt><dd class="measured" id="c-oov">-</dd></div>
+              </dl>
+
+              <div class="diag-row" id="compare-diag" aria-label="Diagnosis baseline"></div>
+            </article>
+          </div>
+
+          <!-- Ground Truth Reference -->
+          <details class="ref-drawer" id="ref-drawer">
+            <summary>Lihat ground truth reference (256 token kelanjutan asli di corpus)</summary>
+            <div class="ref-drawer__body">
+              <p id="ref-text" class="prose-copy"></p>
+              <dl class="meta-strip" id="ref-meta">
+                <div><dt>Reference words</dt><dd id="ref-words" class="measured">-</dd></div>
+                <div><dt>Reference Distinct-1</dt><dd id="ref-d1" class="measured">-</dd></div>
+                <div><dt>Reference Distinct-2</dt><dd id="ref-d2" class="measured">-</dd></div>
+              </dl>
+            </div>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: PERBANDINGAN MODEL -->
+    <section role="tabpanel" id="panel-comparison" aria-labelledby="tab-comparison" data-panel="comparison" hidden>
+      <div class="panel-head">
+        <div>
+          <h1>Evaluasi kuantitatif tujuh language model</h1>
+          <p class="lead">Metrik evaluasi langsung dari comparison.csv, sampling.csv, dan stability.csv pada unseen test split.</p>
+        </div>
+      </div>
+
+      <div class="panels reading-band">
+        <div class="pane reading-card">
+          <span class="state-chip state-chip--cool">Primary model (U1, LoRA r=8, T3)</span>
+          <div class="reading-strike measured">56.15 PPL (B4 zero-shot)</div>
+          <div class="reading measured">34.17 PPL</div>
+          <p class="reading-note">Fine-tuning LoRA menurunkan perplexity BPE sebesar <span class="measured">39.1%</span> dibanding GPT-2 zero-shot, dengan training time <span class="measured">3,865 s</span> di Colab T4.</p>
+        </div>
+        <div class="pane reading-card">
+          <span class="state-chip state-chip--neutral">Context window ablation (U1_c512)</span>
+          <div class="reading-strike measured">0.2986 acc (B4 zero-shot)</div>
+          <div class="reading measured">0.3579 acc</div>
+          <p class="reading-note">Memperluas context window menjadi 512 token meraih next-word accuracy tertinggi (<span class="measured">+0.0593</span> atas B4), dengan training time naik ke <span class="measured">6,393 s</span>.</p>
+        </div>
+        <div class="pane reading-card">
+          <span class="state-chip state-chip--neutral">LoRA rank ablation (U1_r16)</span>
+          <div class="reading-strike measured">34.17 PPL (U1)</div>
+          <div class="reading measured">33.34 PPL</div>
+          <p class="reading-note">LoRA rank 16 mencatat test perplexity BPE terendah (<span class="measured">33.34</span>) serta Distinct-1 tertinggi (<span class="measured">0.647</span>) pada training time <span class="measured">3,908 s</span>.</p>
+        </div>
+      </div>
+
+      <div class="panels charts-grid">
+        <div class="pane chart-pane">
+          <h2>Next-word accuracy (protokol 40-word context)</h2>
+          <p class="field__help">Evaluasi setara lintas tokenization pada 300 seed prompt dari test set.</p>
+          <div id="chart-nw" class="svg-host"></div>
+        </div>
+        <div class="pane chart-pane">
+          <h2>Test perplexity pada subword BPE GPT-2</h2>
+          <p class="field__help">Lebih rendah lebih baik. Model word-level dipisahkan karena ukuran vocabulary berbeda.</p>
+          <div id="chart-ppl" class="svg-host"></div>
+          <p class="note-box">Baseline word-level (vocabulary 15,000 kata, test OOV <span class="measured">10.92%</span>): B1 Trigram <span class="measured">6,543 PPL</span>, B2 LSTM <span class="measured">177.2 PPL</span>, B3 GRU <span class="measured">157.2 PPL</span>.</p>
+        </div>
+      </div>
+
+      <div class="pane pane--table">
+        <div class="pane__bar">
+          <h2>Tabel perbandingan model, loss, dan inference latency</h2>
+          <p class="field__help">Klik header kolom untuk mengurutkan baris.</p>
+        </div>
+        <div tabindex="0" role="region" aria-labelledby="table-comp-cap" class="table-wrapper">
+          <table class="data-table" id="comp-table">
+            <caption id="table-comp-cap" class="visually-hidden">Perbandingan performa tujuh language model pada BookSum test split</caption>
+            <thead>
+              <tr>
+                <th scope="col"><button type="button" class="sort-btn" data-sort="model">Model</button></th>
+                <th scope="col">Tokenization</th>
+                <th scope="col" class="num"><button type="button" class="sort-btn" data-sort="test_loss">Test loss</button></th>
+                <th scope="col" class="num"><button type="button" class="sort-btn" data-sort="perplexity">Perplexity</button></th>
+                <th scope="col" class="num"><button type="button" class="sort-btn" data-sort="next_word_acc">Next-word acc</button></th>
+                <th scope="col" class="num"><button type="button" class="sort-btn" data-sort="distinct1">Distinct-1</button></th>
+                <th scope="col" class="num"><button type="button" class="sort-btn" data-sort="distinct2">Distinct-2</button></th>
+                <th scope="col" class="num">Self-BLEU</th>
+                <th scope="col" class="num"><button type="button" class="sort-btn" data-sort="train_sec">Training time (s)</button></th>
+                <th scope="col" class="num"><button type="button" class="sort-btn" data-sort="infer_sec_300tok">Inference 300 tok (s)</button></th>
+              </tr>
+            </thead>
+            <tbody id="comp-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="panels submetrics-grid">
+        <div class="pane">
+          <h2>Efek strategi decoding &amp; sampling (sampling.csv)</h2>
+          <div tabindex="0" role="region" aria-label="Tabel variasi temperature dan top-p" class="table-wrapper">
+            <table class="data-table data-table--compact" id="sampling-table">
+              <thead>
+                <tr>
+                  <th scope="col">Decoding config</th>
+                  <th scope="col" class="num">Distinct-1</th>
+                  <th scope="col" class="num">Distinct-2</th>
+                  <th scope="col" class="num">Self-BLEU</th>
+                  <th scope="col" class="num">Inference (s)</th>
+                </tr>
+              </thead>
+              <tbody id="sampling-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="pane">
+          <h2>Uji stabilitas random seed (stability.csv)</h2>
+          <div tabindex="0" role="region" aria-label="Tabel stabilitas tiga random seed" class="table-wrapper">
+            <table class="data-table data-table--compact" id="stability-tbody-wrap">
+              <thead>
+                <tr>
+                  <th scope="col">Random seed</th>
+                  <th scope="col" class="num">Distinct-1</th>
+                  <th scope="col" class="num">Distinct-2</th>
+                  <th scope="col" class="num">Self-BLEU</th>
+                  <th scope="col" class="num">Inference (s)</th>
+                </tr>
+              </thead>
+              <tbody id="stability-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: ERROR ANALYSIS & HUMAN EVALUATION RUBRIC -->
+    <section role="tabpanel" id="panel-errors" aria-labelledby="tab-errors" data-panel="errors" hidden>
+      <div class="panel-head">
+        <div>
+          <h1>Error analysis dan human evaluation rubric</h1>
+          <p class="lead">Kategorisasi kegagalan text generation pada 15 sampel uji serta lembar human evaluation lima aspek.</p>
+        </div>
+      </div>
+
+      <div class="panels error-top-grid">
+        <div class="pane">
+          <h2>Distribusi enam kategori error analysis (15 sampel)</h2>
+          <p class="field__help">12-gram phrase loop tidak pernah terjadi (0/15), sedangkan batas keras max new tokens 300 memotong kalimat akhir pada 11/15 sampel.</p>
+          <div id="error-bars" class="bar-list"></div>
+        </div>
+        <div class="pane">
+          <h2>Contoh output terbaik dan terburuk</h2>
+          <div class="segmented" role="group" aria-label="Filter kutipan error analysis">
+            <button type="button" class="seg-btn" data-errfilter="worst" aria-pressed="true">5 worst outputs</button>
+            <button type="button" class="seg-btn" data-errfilter="best" aria-pressed="false">Clean outputs (2 sampel)</button>
+          </div>
+          <div id="error-samples-list" class="sample-stack"></div>
+        </div>
+      </div>
+
+      <section class="rubric-section" aria-labelledby="rubric-heading">
+        <div class="pane__bar">
+          <div>
+            <h2 id="rubric-heading">Human evaluation rubric (skala 1 sampai 5)</h2>
+            <p class="field__help">Nilai kualitas paragraph continuation U1, B2 LSTM, dan B3 GRU secara independen; skor tersimpan lokal dan siap diekspor.</p>
+          </div>
+          <div class="rubric-actions">
+            <label for="rubric-rater">Rater</label>
+            <select id="rubric-rater">
+              <option value="A">Rater A</option>
+              <option value="B">Rater B</option>
+            </select>
+            <label for="rubric-prompt">Seed prompt</label>
+            <select id="rubric-prompt"></select>
+            <button type="button" id="btn-export-rubric" class="btn btn--quiet btn--compact">Export JSON</button>
+          </div>
+        </div>
+
+        <dl class="meta-strip meta-strip--5" id="rubric-summary-strip">
+          <div><dt>Mean U1</dt><dd id="rub-u1-mean" class="measured">-</dd></div>
+          <div><dt>Mean B2 LSTM</dt><dd id="rub-b2-mean" class="measured">-</dd></div>
+          <div><dt>Mean B3 GRU</dt><dd id="rub-b3-mean" class="measured">-</dd></div>
+          <div><dt>Inter-rater delta</dt><dd id="rub-diff" class="measured">-</dd></div>
+          <div><dt>Scored items</dt><dd id="rub-filled" class="measured">0 skor</dd></div>
+        </dl>
+
+        <div id="rubric-prompt-preview" class="prose-well prose-well--compact"></div>
+        <div id="rubric-cards" class="panels rubric-models-grid"></div>
+      </section>
+    </section>
+
+    <!-- TAB 4: PREPROCESSING & TRAINING LOG -->
+    <section role="tabpanel" id="panel-pipeline" aria-labelledby="tab-pipeline" data-panel="pipeline" hidden>
+      <div class="panel-head">
+        <div>
+          <h1>Text preprocessing, sliding window, dan training log</h1>
+          <p class="lead">Tahapan text cleaning pada corpus BookSum, pembagian data split, representasi sliding window, dan riwayat training di runs.csv.</p>
+        </div>
+      </div>
+
+      <div class="panels stats-row" id="pipeline-stats-row">
+        <div class="pane stat-cell"><span class="stat-label">Raw corpus rows</span><strong class="reading measured" id="st-raw">12,515</strong></div>
+        <div class="pane stat-cell"><span class="stat-label">Cleaned rows (&ge;150 words)</span><strong class="reading measured" id="st-clean">12,391</strong></div>
+        <div class="pane stat-cell"><span class="stat-label">Cross-split leakage</span><strong class="reading measured" id="st-leak">0</strong></div>
+        <div class="pane stat-cell"><span class="stat-label">T3 sliding windows</span><strong class="reading measured" id="st-t3">47,961</strong></div>
+      </div>
+
+      <div class="panels pipeline-split">
+        <div class="pane">
+          <h2>Data split dan tier sliding window</h2>
+          <div id="split-bars" class="bar-list"></div>
+          <p class="note-box" id="bookid-limit-note">Catatan metodologis: kolom book_id pada dataset kmfoda/booksum merepresentasikan unit adegan atau bagian cerita (misalnya Emma.volume 3.chapter 51) karena satu bagian dapat memiliki hingga 8 sumber ringkasan berbeda. Data split berbasis book_id mencegah duplikasi teks lintas train dan test, sedangkan pemotongan sliding window (256 context token + 128 target token) melatih model memprediksi kelanjutan paragraf di dalam segmen yang sama.</p>
+        </div>
+
+        <div class="pane">
+          <h2>Riwayat training dan hyperparameter (runs.csv)</h2>
+          <ol class="audit-trail" id="audit-trail"></ol>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Dialog Status Runtime & Checkpoint -->
+  <dialog id="env-dialog" closedby="any" aria-labelledby="env-dialog-title">
+    <div class="dialog-box">
+      <header class="dialog-head">
+        <h2 id="env-dialog-title">Status runtime, library, dan model checkpoint</h2>
+        <button type="button" id="btn-close-dialog" class="btn btn--quiet btn--compact" aria-label="Tutup jendela status">Close</button>
+      </header>
+      <div id="env-dialog-body" class="dialog-body"></div>
+    </div>
+  </dialog>
+
+  <script src="/app.js" defer></script>
+</body>
+</html>

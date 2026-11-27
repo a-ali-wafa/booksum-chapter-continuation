@@ -1,8 +1,8 @@
-# BookSum — Chapter Continuation
+# BookSum — Paragraph Continuation (Text Generation)
 
 Kelompok 2A INT, mata kuliah Natural Language Processing.
 
-Dataset: [`kmfoda/booksum`](https://huggingface.co/datasets/kmfoda/booksum), berisi teks bab buku lengkap dan ringkasannya. Proyek ini fokus pada **generasi teks** dengan arah melanjutkan isi bab (*chapter continuation*): model diberi potongan awal sebuah bab (256–512 token), lalu diminta menulis kelanjutannya (300–500 token). Kelompok 2B memakai dataset yang sama untuk tugas meringkas (*summarization*), jadi topik kedua kelompok tidak saling tumpang tindih.
+Dataset: [`kmfoda/booksum`](https://huggingface.co/datasets/kmfoda/booksum), berisi teks narasi lengkap dan ringkasannya. Proyek ini fokus pada **Text Generation** dengan tugas **Paragraph Continuation** (melanjutkan paragraf cerita): model diberi *seed prompt* berupa paragraf awal (256–512 *context tokens*), lalu diminta menghasilkan paragraf kelanjutannya (300–500 *new tokens*). Kelompok 2B memakai dataset yang sama untuk tugas *summarization*, jadi topik kedua kelompok tidak saling tumpang tindih.
 
 ---
 
@@ -68,8 +68,16 @@ python src/error_analysis.py
 python src/make_rubrik.py
 ```
 
-### 2. Menjalankan Web UI Demo (Streamlit)
-Antarmuka web satu halaman tersedia di `app/ui.py` untuk mencoba langsung kelanjutan cerita memakai model terbaik (`models/u1_lora`), lengkap dengan pengaturan *temperature*, *top-p*, panjang token, output mengalir token demi token, dan sakelar pembanding terhadap model baseline (GPT-2 Zero-Shot, LSTM, atau GRU):
+### 2. Menjalankan Web UI Demo (Lab Console & Streamlit)
+Tersedia dua antarmuka siap pakai dengan 1 perintah:
+
+1. **Web Lab Console (`app/server.py`, tanpa instalasi library tambahan untuk *T4 evaluation archive* & mendukung *live streaming inference* jika PyTorch + checkpoint terpasang):** menampilkan meja uji *paragraph continuation* sisi-ke-sisi, *ground truth reference*, grafik perbandingan `comparison.csv`, *error analysis* 6 kategori, *human evaluation rubric* 2 rater, serta riwayat `runs.csv`.
+
+```bash
+python app/server.py --open
+```
+
+2. **Antarmuka Streamlit (`app/ui.py`):** memuat *primary model* (`models/u1_lora`, serta opsi `U1_c512` dan `U1_r16`), dilengkapi pengaturan *temperature*, *top-p*, *max new tokens*, sakelar pembanding terhadap *baseline* `B4`/`B2`/`B3`/`B1`, dan *ground truth reference*.
 
 ```bash
 streamlit run app/ui.py

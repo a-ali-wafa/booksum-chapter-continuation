@@ -17,10 +17,80 @@ Pemakaian di UI:
 Uji cepat dari terminal:
     python src/inference.py --selftest --adapter models/u1_lora_cpu --max-new 40
 """
-import argparse, os, time
+import argparse
+import collections
+import importlib.util
+import json
+import math
+import os
+import random
+import re
+import time
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 BASE = "gpt2"
+
+ADAPTER_PATHS = {
+    "U1": os.path.join("models", "u1_lora"),
+    "U1_c512": os.path.join("models", "u1_lora_c512"),
+    "U1_r16": os.path.join("models", "u1_lora_r16"),
+}
+
+_TRIGRAM_CACHE = {}
+_WORD_RE = re.compile(r"[A-Za-z][A-Za-z'\u2019\-]*|[0-9]+|[^\sA-Za-z0-9]")
+
+
+def _has_pkg(name):
+    return importlib.util.find_spec(name) is not None
+
+
+def environment_status():
+    """Laporkan kesiapan pustaka serta keberadaan checkpoint di disk tanpa mewajibkan torch."""
+    has_torch = _has_pkg("torch")
+    has_tf = _has_pkg("transformers")
+    has_peft = _has_pkg("peft")
+    dev_name = "cpu"
+    cuda_ok = False
+    if has_torch:
+        try:
+            import torch
+            cuda_ok = bool(torch.cuda.is_available())
+            dev_name = torch.cuda.get_device_name(0) if cuda_ok else "cpu"
+        except Exception:
+            dev_name = "cpu"
+
+    adapters = {
+        tag: os.path.exists(os.path.join(ROOT, rel, "adapter_config.json"))
+        for tag, rel in ADAPTER_PATHS.items()
+    }
+    lstm_ok = os.path.exists(os.path.join(ROOT, "models", "lstm_word.pt"))
+    gru_ok = os.path.exists(os.path.join(ROOT, "models", "gru_word.pt"))
+    vocab_ok = os.path.exists(os.path.join(ROOT, "data", "corpus", "vocab.json"))
+    t2_ok = os.path.exists(os.path.join(ROOT, "data", "corpus", "tier_T2.txt"))
+
+    live_models = {
+        "U1": has_torch and has_tf and has_peft and adapters["U1"],
+        "U1_c512": has_torch and has_tf and has_peft and adapters["U1_c512"],
+        "U1_r16": has_torch and has_tf and has_peft and adapters["U1_r16"],
+        "B4": has_torch and has_tf,
+        "B2": has_torch and lstm_ok and vocab_ok,
+        "B3": has_torch and gru_ok and vocab_ok,
+        "B1": vocab_ok and t2_ok,
+    }
+    return {
+        "packages": {"torch": has_torch, "transformers": has_tf, "peft": has_peft},
+        "cuda": cuda_ok,
+        "device": dev_name,
+        "checkpoints": {
+            "adapters": adapters,
+            "lstm_word": lstm_ok,
+            "gru_word": gru_ok,
+            "vocab": vocab_ok,
+            "tier_T2": t2_ok,
+        },
+        "live_models": live_models,
+        "live_ready": any(live_models.values()),
+    }
 
 
 def device():
@@ -36,23 +106,29 @@ def load_model(adapter="", merge=False):
     tok = AutoTokenizer.from_pretrained(BASE)
     if tok.pad_token is None:
         tok.pad_token = tok.eos_token
-    kwargs = {}
+    model = None
+    is_fp16 = False
     if dev.type == "cuda":
         for key in ("dtype", "torch_dtype"):
             try:
-                AutoModelForCausalLM.from_pretrained(BASE, **{key: torch.float16})
-                kwargs[key] = torch.float16
+                model = AutoModelForCausalLM.from_pretrained(BASE, **{key: torch.float16}).to(dev)
+                is_fp16 = True
                 break
             except TypeError:
                 continue
-    model = AutoModelForCausalLM.from_pretrained(BASE, **kwargs).to(dev)
+    if model is None:
+        model = AutoModelForCausalLM.from_pretrained(BASE).to(dev)
     model.eval()
     if adapter:
         path = adapter if os.path.isabs(adapter) else os.path.join(ROOT, adapter)
         if not os.path.exists(os.path.join(path, "adapter_config.json")):
             raise FileNotFoundError("bukan folder adapter LoRA: %s" % path)
         from peft import PeftModel
-        model = PeftModel.from_pretrained(model, path, dtype=torch.float16 if "dtype" in kwargs else None)
+        try:
+            model = PeftModel.from_pretrained(model, path, torch_dtype=torch.float16 if is_fp16 else None)
+        except TypeError:
+            model = PeftModel.from_pretrained(model, path)
+        model = model.to(dev)
         if merge and dev.type == "cuda":
             model = model.merge_and_unload()   # inference murni: satu bobot, tanpa cabang adapter
         model.eval()
@@ -103,7 +179,11 @@ def load_rnn(kind="lstm"):
     import torch
     import torch.nn as nn
     from common import MODELS, DATA
-    ck = torch.load(os.path.join(MODELS, "%s_word.pt" % kind), map_location=device())
+    ckpt_path = os.path.join(MODELS, "%s_word.pt" % kind)
+    try:
+        ck = torch.load(ckpt_path, map_location=device(), weights_only=False)
+    except TypeError:
+        ck = torch.load(ckpt_path, map_location=device())
     cfg = ck["cfg"]
 
     class WordLM(nn.Module):
@@ -158,6 +238,98 @@ def generate_words(model, cfg, vocab, inv, prompt, n_words=100, temperature=1.0,
     return {"text": " ".join(w for w in out if not drop_oov or w not in ("<OOV>", "<PAD>")),
             "n_oov": sum(1 for w in out if w in ("<OOV>", "<PAD>")) if drop_oov else 0,
             "words": out}
+
+
+def _load_trigram_model(tier="T2", max_words=20000):
+    key = (tier, max_words)
+    if key in _TRIGRAM_CACHE:
+        return _TRIGRAM_CACHE[key]
+    vocab_path = os.path.join(ROOT, "data", "corpus", "vocab.json")
+    tier_path = os.path.join(ROOT, "data", "corpus", "tier_%s.txt" % tier)
+    if not (os.path.exists(vocab_path) and os.path.exists(tier_path)):
+        raise FileNotFoundError("Berkas korpus trigram (vocab.json / tier_%s.txt) belum tersedia." % tier)
+    with open(vocab_path, encoding="utf-8") as f:
+        vocab = json.load(f)
+    inv = {i: w for w, i in vocab.items()}
+    c1 = collections.Counter()
+    c2 = collections.Counter()
+    c3 = collections.Counter()
+    ctx1 = collections.Counter()
+    ctx2 = collections.Counter()
+    n1 = 0
+    bos0, bos1 = "<BOS>", "<BOS2>"
+    with open(tier_path, encoding="utf-8") as f:
+        for line in f:
+            t = line.strip()
+            if not t:
+                continue
+            seq = [bos1, bos0] + _WORD_RE.findall(t)[:max_words]
+            for i in range(2, len(seq)):
+                a, b, w = seq[i - 2], seq[i - 1], seq[i]
+                c1[w] += 1
+                c2[(b, w)] += 1
+                c3[(a, b, w)] += 1
+                ctx1[b] += 1
+                ctx2[(a, b)] += 1
+                n1 += 1
+    top_uni = [w for w, _ in c1.most_common(300)]
+    by_ctx1 = collections.defaultdict(set)
+    by_ctx2 = collections.defaultdict(set)
+    for b, w in c2:
+        by_ctx1[b].add(w)
+    for a, b, w in c3:
+        by_ctx2[(a, b)].add(w)
+    bundle = (vocab, inv, c1, c2, c3, ctx1, ctx2, max(n1, 1), top_uni, by_ctx1, by_ctx2)
+    _TRIGRAM_CACHE[key] = bundle
+    return bundle
+
+
+def generate_trigram_stream(prompt, n_words=150, temperature=1.0, seed=42, tier="T2"):
+    """Stream kelanjutan kata untuk baseline B1 (interpolated trigram) tanpa dependensi numpy."""
+    vocab, inv, c1, c2, c3, ctx1, ctx2, uni_tot, top_uni, by_ctx1, by_ctx2 = _load_trigram_model(tier=tier)
+    rng = random.Random(int(seed) if seed is not None else None)
+    words = _WORD_RE.findall(prompt)[-200:]
+    out = []
+    lam = (0.15, 0.35, 0.50)
+    t0 = time.time()
+    temp = max(float(temperature), 1e-3)
+    for i in range(int(n_words)):
+        a = words[-2] if len(words) > 1 else "<BOS2>"
+        b = words[-1] if words else "<BOS>"
+        cand = by_ctx2.get((a, b), set()) | by_ctx1.get(b, set()) | set(top_uni)
+        weights = {}
+        for w in cand:
+            if not isinstance(w, str):
+                continue
+            wid = vocab.get(w, vocab["<OOV>"])
+            p3 = c3[(a, b, w)] / ctx2[(a, b)] if ctx2[(a, b)] else 0.0
+            p2 = c2[(b, w)] / ctx1[b] if ctx1[b] else 0.0
+            p1 = c1[w] / uni_tot
+            prob = lam[0] * p1 + lam[1] * p2 + lam[2] * p3
+            if prob > 0:
+                weights[wid] = weights.get(wid, 0.0) + prob
+        if not weights:
+            wid = rng.randrange(len(vocab))
+        elif float(temperature) <= 0:
+            wid = max(weights.items(), key=lambda kv: kv[1])[0]
+        else:
+            wids = list(weights.keys())
+            probs = [math.pow(weights[k], 1.0 / temp) for k in wids]
+            wid = rng.choices(wids, weights=probs, k=1)[0]
+        tok_w = inv.get(wid, "<OOV>")
+        words.append(tok_w)
+        out.append(tok_w)
+        if (i + 1) % 8 == 0 or i == int(n_words) - 1:
+            visible = " ".join(tok for tok in out if tok not in ("<OOV>", "<PAD>"))
+            n_oov = sum(1 for tok in out if tok in ("<OOV>", "<PAD>"))
+            elapsed = max(time.time() - t0, 1e-6)
+            yield visible, {
+                "n_tokens": len(out),
+                "n_words": len(visible.split()),
+                "n_oov": n_oov,
+                "sec": round(elapsed, 2),
+                "tok_per_sec": round(len(out) / elapsed, 1),
+            }
 
 
 def main():
