@@ -70,6 +70,9 @@ def main():
         for i, t in enumerate(d["samples"]):
             konteks_teks, _ = konteks(i)
             mentah.append((tag, i, t, konteks_teks, analyse(t, konteks_teks)["overlap"]))
+    if not mentah:
+        print("Tidak ada berkas results/samples_*.json lokal; results/error_analysis.md dipertahankan.")
+        return
     ov = sorted(x[4] for x in mentah)
     median = ov[len(ov) // 2] if ov else 0.0
     ambang = round(0.4 * median, 4)
@@ -77,7 +80,13 @@ def main():
         rows.append((tag, i, analyse(t, seed, ambang_drift=ambang), t))
 
     rows.sort(key=lambda x: (-x[2]["skor_buruk"], x[2]["loop12"]))
-    buruk, baik = rows[:5], [r for r in reversed(rows) if r[2]["skor_buruk"] == 0][:5]
+    buruk = rows[:5]
+    baik = sorted(rows, key=lambda x: (x[2]["skor_buruk"], x[2]["loop12"], -x[2]["overlap"]))[:5]
+    baik_judul = (
+        "5 Hasil Terbaik (Bersih dari Kegagalan Menonjol)"
+        if all(r[2]["skor_buruk"] == 0 for r in baik)
+        else "5 Hasil Terbaik (Skor Kesalahan Terendah)"
+    )
 
     L = ["# Analisis Kesalahan (Error Analysis) — Model Utama U1", "",
          "Semua kutipan di bawah ini adalah hasil generasi mentah dari model tanpa disunting.",
@@ -90,7 +99,7 @@ def main():
          "- **Menjelaskan cerita:** model malah membuat ringkasan/komentar meta alih-alih melanjutkan cerita.",
          "- **Kalimat terputus:** teks berhenti tanpa tanda baca penutup kalimat.",
          "- **Artefak decoding:** muncul spasi ganda berlebih, kata super panjang, atau sisa subword.", ""]
-    for judul, isi in (("5 Hasil Terburuk", buruk), ("5 Hasil Terbaik (Bersih dari Kegagalan Menonjol)", baik)):
+    for judul, isi in (("5 Hasil Terburuk", buruk), (baik_judul, baik)):
         L.append("## %s\n" % judul)
         if not isi:
             L.append("_Tidak ada sampel yang memenuhi._\n")
