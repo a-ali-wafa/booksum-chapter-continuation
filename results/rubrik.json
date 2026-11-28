@@ -1,0 +1,383 @@
+{
+  "champion": "U1",
+  "baseline": "B2_lstm & B3_gru (In-Dataset) | B4_gpt2_zero_shot (OOD)",
+  "skala": "1-5",
+  "metode_evaluasi": "Blinded Multi-Profile LLM-as-a-Judge (4 profil Gemini Pro terisolasi, 0 tool calls, seed=20260418; Chiang & Lee, ACL 2023)",
+  "jumlah_prompt": 20,
+  "jumlah_prompt_in_dataset": 15,
+  "jumlah_prompt_ood": 5,
+  "jumlah_penilai": 4,
+  "total_skor_aspek": 1200,
+  "champion_mean": 2.2933,
+  "baseline_mean": 1.1383,
+  "selisih_penilai": 0.0938,
+  "ood_u1_mean": 2.63,
+  "ood_u1_c512_mean": 2.33,
+  "ood_b4_mean": 2.06,
+  "inter_judge_agreement": {
+    "pairwise": [
+      {
+        "pair": "Judge_1_Balanced vs Judge_2_Narrative",
+        "pearson_r": 0.9579,
+        "spearman_rho": 0.9476
+      },
+      {
+        "pair": "Judge_1_Balanced vs Judge_3_Syntax",
+        "pearson_r": 0.9753,
+        "spearman_rho": 0.9426
+      },
+      {
+        "pair": "Judge_1_Balanced vs Judge_4_Reader",
+        "pearson_r": 0.9321,
+        "spearman_rho": 0.9435
+      },
+      {
+        "pair": "Judge_2_Narrative vs Judge_3_Syntax",
+        "pearson_r": 0.9505,
+        "spearman_rho": 0.9504
+      },
+      {
+        "pair": "Judge_2_Narrative vs Judge_4_Reader",
+        "pearson_r": 0.9491,
+        "spearman_rho": 0.9543
+      },
+      {
+        "pair": "Judge_3_Syntax vs Judge_4_Reader",
+        "pearson_r": 0.935,
+        "spearman_rho": 0.937
+      }
+    ],
+    "mean_pearson_r": 0.95,
+    "mean_spearman_rho": 0.9459
+  },
+  "in_dataset": {
+    "U1": {
+      "n_rows": 15,
+      "n_scores": 300,
+      "aspect_means": {
+        "koherensi": 1.8833,
+        "konsistensi": 1.45,
+        "grammar": 2.6667,
+        "non_repetisi": 3.7667,
+        "kegunaan": 1.7
+      },
+      "judge_means": {
+        "Judge_1_Balanced": 2.48,
+        "Judge_2_Narrative": 2.2133,
+        "Judge_3_Syntax": 2.48,
+        "Judge_4_Reader": 2.0
+      },
+      "combined_mean": 2.2933,
+      "sd_antar_judge": 0.2325
+    },
+    "B2_lstm": {
+      "n_rows": 15,
+      "n_scores": 300,
+      "aspect_means": {
+        "koherensi": 1.0,
+        "konsistensi": 1.0,
+        "grammar": 1.0,
+        "non_repetisi": 1.5833,
+        "kegunaan": 1.0
+      },
+      "judge_means": {
+        "Judge_1_Balanced": 1.1333,
+        "Judge_2_Narrative": 1.1067,
+        "Judge_3_Syntax": 1.0933,
+        "Judge_4_Reader": 1.1333
+      },
+      "combined_mean": 1.1166,
+      "sd_antar_judge": 0.02
+    },
+    "B3_gru": {
+      "n_rows": 15,
+      "n_scores": 300,
+      "aspect_means": {
+        "koherensi": 1.0,
+        "konsistensi": 1.0,
+        "grammar": 1.0,
+        "non_repetisi": 1.8,
+        "kegunaan": 1.0
+      },
+      "judge_means": {
+        "Judge_1_Balanced": 1.2,
+        "Judge_2_Narrative": 1.1467,
+        "Judge_3_Syntax": 1.1333,
+        "Judge_4_Reader": 1.16
+      },
+      "combined_mean": 1.16,
+      "sd_antar_judge": 0.0288
+    }
+  },
+  "ood": {
+    "U1": {
+      "n_rows": 5,
+      "n_scores": 100,
+      "aspect_means": {
+        "koherensi": 2.2,
+        "konsistensi": 2.15,
+        "grammar": 3.5,
+        "non_repetisi": 3.45,
+        "kegunaan": 1.85
+      },
+      "judge_means": {
+        "Judge_1_Balanced": 2.72,
+        "Judge_2_Narrative": 2.72,
+        "Judge_3_Syntax": 2.64,
+        "Judge_4_Reader": 2.44
+      },
+      "combined_mean": 2.63,
+      "sd_antar_judge": 0.1322
+    },
+    "U1_c512": {
+      "n_rows": 5,
+      "n_scores": 100,
+      "aspect_means": {
+        "koherensi": 1.55,
+        "konsistensi": 1.6,
+        "grammar": 3.25,
+        "non_repetisi": 3.75,
+        "kegunaan": 1.5
+      },
+      "judge_means": {
+        "Judge_1_Balanced": 2.36,
+        "Judge_2_Narrative": 2.24,
+        "Judge_3_Syntax": 2.52,
+        "Judge_4_Reader": 2.2
+      },
+      "combined_mean": 2.33,
+      "sd_antar_judge": 0.1438
+    },
+    "B4_gpt2_zero_shot": {
+      "n_rows": 5,
+      "n_scores": 100,
+      "aspect_means": {
+        "koherensi": 1.4,
+        "konsistensi": 1.45,
+        "grammar": 2.3,
+        "non_repetisi": 3.9,
+        "kegunaan": 1.25
+      },
+      "judge_means": {
+        "Judge_1_Balanced": 2.16,
+        "Judge_2_Narrative": 2.08,
+        "Judge_3_Syntax": 2.08,
+        "Judge_4_Reader": 1.92
+      },
+      "combined_mean": 2.06,
+      "sd_antar_judge": 0.1007
+    }
+  },
+  "ood_per_prompt": {
+    "16": {
+      "book_id": "Purple Cow - The New P, p. 2 (OOD Non-Fiksi, Seth Godin 2003)",
+      "scope": "Out-of-Dataset (OOD Cross-Domain Contemporary Business Non-Fiction)",
+      "models": {
+        "U1": {
+          "mean": 2.35,
+          "sd": 0.2517,
+          "blinded_id": "P16_Y",
+          "aspect_means": {
+            "koherensi": 1.75,
+            "konsistensi": 1.5,
+            "grammar": 4.0,
+            "non_repetisi": 2.75,
+            "kegunaan": 1.75
+          }
+        },
+        "U1_c512": {
+          "mean": 2.55,
+          "sd": 0.1915,
+          "blinded_id": "P16_X",
+          "aspect_means": {
+            "koherensi": 2.5,
+            "konsistensi": 2.0,
+            "grammar": 3.25,
+            "non_repetisi": 3.0,
+            "kegunaan": 2.0
+          }
+        },
+        "B4_gpt2_zero_shot": {
+          "mean": 2.0,
+          "sd": 0.1633,
+          "blinded_id": "P16_Z",
+          "aspect_means": {
+            "koherensi": 1.5,
+            "konsistensi": 1.5,
+            "grammar": 2.0,
+            "non_repetisi": 4.0,
+            "kegunaan": 1.0
+          }
+        }
+      }
+    },
+    "17": {
+      "book_id": "Moby-Dick - Ch. 1 Loomings (OOD Klasik Publik, Herman Melville 1851)",
+      "scope": "Out-of-Dataset (OOD In-Genre Classic Literary Fiction)",
+      "models": {
+        "U1": {
+          "mean": 3.25,
+          "sd": 0.2517,
+          "blinded_id": "P17_X",
+          "aspect_means": {
+            "koherensi": 3.0,
+            "konsistensi": 3.25,
+            "grammar": 3.0,
+            "non_repetisi": 4.25,
+            "kegunaan": 2.75
+          }
+        },
+        "U1_c512": {
+          "mean": 2.3,
+          "sd": 0.3464,
+          "blinded_id": "P17_Y",
+          "aspect_means": {
+            "koherensi": 1.25,
+            "konsistensi": 1.75,
+            "grammar": 3.0,
+            "non_repetisi": 3.75,
+            "kegunaan": 1.75
+          }
+        },
+        "B4_gpt2_zero_shot": {
+          "mean": 1.8,
+          "sd": 0.0,
+          "blinded_id": "P17_Z",
+          "aspect_means": {
+            "koherensi": 1.0,
+            "konsistensi": 1.0,
+            "grammar": 2.0,
+            "non_repetisi": 4.0,
+            "kegunaan": 1.0
+          }
+        }
+      }
+    },
+    "18": {
+      "book_id": "Hands-On Python NLP - Ch. 1, p. 8 (OOD Buku Teks Teknis CS/NLP, Kedia & Rasu 2020)",
+      "scope": "Out-of-Dataset (OOD Post-Cutoff Technical STEM/NLP Exposition)",
+      "models": {
+        "U1": {
+          "mean": 2.45,
+          "sd": 0.1915,
+          "blinded_id": "P18_Y",
+          "aspect_means": {
+            "koherensi": 1.75,
+            "konsistensi": 1.0,
+            "grammar": 4.0,
+            "non_repetisi": 4.0,
+            "kegunaan": 1.5
+          }
+        },
+        "U1_c512": {
+          "mean": 2.0,
+          "sd": 0.0,
+          "blinded_id": "P18_X",
+          "aspect_means": {
+            "koherensi": 1.0,
+            "konsistensi": 1.0,
+            "grammar": 3.0,
+            "non_repetisi": 4.0,
+            "kegunaan": 1.0
+          }
+        },
+        "B4_gpt2_zero_shot": {
+          "mean": 2.45,
+          "sd": 0.1915,
+          "blinded_id": "P18_Z",
+          "aspect_means": {
+            "koherensi": 2.0,
+            "konsistensi": 2.0,
+            "grammar": 2.5,
+            "non_repetisi": 4.0,
+            "kegunaan": 1.75
+          }
+        }
+      }
+    },
+    "19": {
+      "book_id": "Welcome to the N.H.K. - Ch. 01 Birth of a Soldier, p. 10 (OOD Novel Jepang Terjemahan, Takimoto 2007)",
+      "scope": "Out-of-Dataset (OOD Contemporary First-Person Translated Japanese Fiction)",
+      "models": {
+        "U1": {
+          "mean": 2.55,
+          "sd": 0.1,
+          "blinded_id": "P19_Z",
+          "aspect_means": {
+            "koherensi": 2.5,
+            "konsistensi": 2.0,
+            "grammar": 3.0,
+            "non_repetisi": 3.25,
+            "kegunaan": 2.0
+          }
+        },
+        "U1_c512": {
+          "mean": 2.7,
+          "sd": 0.2,
+          "blinded_id": "P19_X",
+          "aspect_means": {
+            "koherensi": 1.75,
+            "konsistensi": 2.0,
+            "grammar": 4.0,
+            "non_repetisi": 4.0,
+            "kegunaan": 1.75
+          }
+        },
+        "B4_gpt2_zero_shot": {
+          "mean": 2.35,
+          "sd": 0.3,
+          "blinded_id": "P19_Y",
+          "aspect_means": {
+            "koherensi": 1.5,
+            "konsistensi": 1.75,
+            "grammar": 3.0,
+            "non_repetisi": 4.0,
+            "kegunaan": 1.5
+          }
+        }
+      }
+    },
+    "20": {
+      "book_id": "The Cat in the Hat - Opening Stanzas (OOD Buku Anak Berima Grade-1, Dr. Seuss 1957)",
+      "scope": "Out-of-Dataset (OOD Grade-1 Monosyllabic Rhyming Children's Literature)",
+      "models": {
+        "U1": {
+          "mean": 2.55,
+          "sd": 0.1,
+          "blinded_id": "P20_Z",
+          "aspect_means": {
+            "koherensi": 2.0,
+            "konsistensi": 3.0,
+            "grammar": 3.5,
+            "non_repetisi": 3.0,
+            "kegunaan": 1.25
+          }
+        },
+        "U1_c512": {
+          "mean": 2.1,
+          "sd": 0.2,
+          "blinded_id": "P20_X",
+          "aspect_means": {
+            "koherensi": 1.25,
+            "konsistensi": 1.25,
+            "grammar": 3.0,
+            "non_repetisi": 4.0,
+            "kegunaan": 1.0
+          }
+        },
+        "B4_gpt2_zero_shot": {
+          "mean": 1.7,
+          "sd": 0.1155,
+          "blinded_id": "P20_Y",
+          "aspect_means": {
+            "koherensi": 1.0,
+            "konsistensi": 1.0,
+            "grammar": 2.0,
+            "non_repetisi": 3.5,
+            "kegunaan": 1.0
+          }
+        }
+      }
+    }
+  }
+}
